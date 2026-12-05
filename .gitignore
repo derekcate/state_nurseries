@@ -1,0 +1,16 @@
+# Local config / secrets
+config/config.local.php
+.env
+
+# Dependencies
+vendor/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Office lock files
+~$*
