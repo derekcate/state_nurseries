@@ -8,7 +8,7 @@
 #   2. Run the test suite.
 #   3. Build CSS/JS (public/build is gitignored, and the server has no Node).
 #   4. On the server: maintenance mode on, upload the build, git pull,
-#      composer install, migrate, import the CSVs, rebuild caches,
+#      composer install, migrate, import all CSV data, rebuild caches,
 #      maintenance mode off.
 #   5. Check the live site answers.
 #
@@ -74,7 +74,7 @@ cd $APP_DIR
 git pull --ff-only
 php8.4-cli ~/bin/composer.phar install --no-dev --optimize-autoloader --no-interaction
 php8.4-cli artisan migrate --force
-php8.4-cli artisan import:directory
+php8.4-cli artisan import:all
 php8.4-cli artisan optimize
 php8.4-cli artisan up
 REMOTE

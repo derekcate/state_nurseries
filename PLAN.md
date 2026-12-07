@@ -15,7 +15,8 @@ Live address (planned): https://statenurseries.cateenterprises.com
 - **Done:** [data/states.csv](data/states.csv) (all 50 states) and [data/nurseries.csv](data/nurseries.csv) (the 30 nurseries), built from the research notes.
 - **Done:** Plan review (2026-12-05). Decisions are recorded in the next section.
 - **Done: Phase 1 (2026-12-07).** Live at https://statenurseries.cateenterprises.com: the home page, a page for each state and each nursery, loaded from the CSVs by `import:directory` and deployed with `./deploy.sh`.
-- **Next:** Phase 2 (species and search).
+- **Phase 2 done locally (2026-12-07):** 129 species and 386 aliases (USDA PLANTS names and symbols), plant lists for Kansas, West Texas and Virginia (142 listings, all matched), search at `/search`, and a page per plant at `/plants/<slug>`. The "loblolly pine" search works. Not yet deployed.
+- **Next:** deploy Phase 2, then Phase 3 (importers).
 
 ## Decisions (2026-12-05)
 
@@ -43,7 +44,7 @@ Standard Laravel layout, plus:
 
 ```
 data/          CSV source of truth: states.csv, nurseries.csv, species.csv,
-               species_aliases.csv, offerings/<state>-<season>.csv
+               species_aliases.csv, offerings/<season>/<nursery-slug>.csv
 research/      source notes and the original ChatGPT document
 app/Console/Commands/   import commands, catalog importers, link checker
 ```
@@ -83,11 +84,14 @@ species_alias    id, species_id -> species, name, name_normalized (indexed),
                  -- and Thuja plicata. Search shows both.
 
 offering         id, nursery_id -> nursery, species_id -> species,
-                 season VARCHAR ('2026-27'), stock_type (bareroot | container | plug | seed),
+                 season VARCHAR ('2026-27'), stock_type (bareroot | container | plug | seed | cutting),
                  size_or_age VARCHAR, bundle_size INT NULL,
                  price DECIMAL(12,2) NULL, price_unit (each | bundle) NULL,
                  in_stock BOOL NULL, raw_name VARCHAR, source_url,
+                 checked_on DATE NULL           -- when a person last checked the catalog
                  imported_at DATETIME, import_run_id -> import_run NULL
+                 -- imported_at changes on every deploy (import:all reloads the CSVs),
+                 -- so pages show checked_on, never imported_at.
                  UNIQUE (nursery_id, season, raw_name, stock_type, size_or_age)
 
 import_run       id, nursery_id -> nursery,
@@ -127,6 +131,8 @@ The 30 nurseries publish their stock in a few different formats, so importers ar
 | Other web stores | MN, KY, MD, IA, MO, TN, GA, FL, WI, NC (Turbify), ID, OH, AR, MT, NM, IL, NH | One small HTML parser each, or manual entry if the structure is awkward |
 | PDF catalogs | CO, ND, NJ, NY, NV, WA, IN, HI, CA | Manual CSV entry each season, with PDF text extraction to speed it up |
 
+**Sites that block Anthropic's crawlers.** Maryland (nursery.dnr.maryland.gov) and Missouri (mdc.mo.gov) list Anthropic's crawlers (ClaudeBot, anthropic-ai, Claude-Web) as disallowed in robots.txt. Claude must not fetch those sites. Their plant lists have to be entered by Derek. Whether the site's own importer (StateNurseriesBot, allowed by their `*` rules) may read them is Derek's decision for Phase 3.
+
 Rules for importers:
 
 - Be polite: low request rates, an honest User-Agent (a generic project name and the site URL, no personal email), and respect for robots.txt. These are small government sites.
@@ -150,10 +156,13 @@ Get Derek's confirmation before starting each phase.
 - Pages: a home page with the state list, a state page and a nursery page. Each nursery page shows "last verified." The site footer has a "not affiliated with any state agency" note and a "report a correction" link.
 - A GitHub deploy key, server `.env`, and `deploy.sh` adapted from job_application_tracker. Deploy to prove the pipeline works end to end.
 
-**Phase 2: Species and search, with manual data**
-- Seed `species` and `species_alias` with about 150 common conservation species from the USDA PLANTS database (accepted names, common names, synonyms, symbol). Start from the species that appear across the catalogs.
-- Hand-enter offerings for 3–5 nurseries with easy catalogs (e.g., Virginia, North Carolina, Missouri, Maryland, Iowa) as CSV in `data/offerings/`.
-- Build the search page and species page. This is the "loblolly pine" milestone.
+**Phase 2: Species and search, with manual data (done locally 2026-12-07)**
+- `data/species.csv`: 129 species. These are the species in the three catalogs plus about 25 other common state-nursery species. Names and symbols were checked against the USDA PLANTS API. Five have no USDA symbol (Afghan pine, Mexican sycamore, Oriental arborvitae, Chinese chestnut, hybrid chestnut).
+- `data/species_aliases.csv`: other common names from USDA, older scientific names, and catalog misspellings (kind `catalog`, never shown to visitors). USDA's profile API doesn't return synonyms, so those were written by hand.
+- Offerings from Kansas and West Texas (Shopify `products.json`) and Virginia (WooCommerce Store API), one request each, in `data/offerings/2026-27/`. Each row has a `scientific_name` hint taken from the catalog. Bundles, packs and supplies are left out. West Texas doesn't publish how many seedlings a price buys, so its rows have no bundle size or price unit.
+- Maryland and Missouri were swapped out (robots.txt, see above). North Carolina and Iowa need HTML parsing and wait for Phase 3.
+- `import:species`, `import:offerings` and `import:all` (which `deploy.sh` runs). Unmatched or ambiguous catalog names are skipped and listed; fix them with an alias.
+- Search (`/search?q=`): any word in any alias starting with the term; species with listings first. Plant pages at `/plants/<slug>`. Nursery pages list their plants. Every result says how many nurseries have plant lists so far.
 
 **Phase 3: Importers**
 - Write the Shopify importer first (Kansas, West Texas), then WooCommerce, then HTML parsers for the large stores.

@@ -11,4 +11,17 @@ enum PlantType: string
     case Grass = 'grass';
     case Forb = 'forb';
     case Other = 'other';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Conifer => 'Conifer',
+            self::Hardwood => 'Hardwood tree',
+            self::Shrub => 'Shrub',
+            self::Vine => 'Vine',
+            self::Grass => 'Grass',
+            self::Forb => 'Wildflower',
+            self::Other => 'Other',
+        };
+    }
 }

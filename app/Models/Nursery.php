@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'state_code', 'slug', 'name', 'operator', 'operator_type', 'sales_mode',
@@ -43,6 +44,11 @@ class Nursery extends Model
     public function alsoServes(): BelongsToMany
     {
         return $this->belongsToMany(State::class, 'nursery_state', 'nursery_id', 'state_code', 'id', 'code');
+    }
+
+    public function offerings(): HasMany
+    {
+        return $this->hasMany(Offering::class);
     }
 
     /**

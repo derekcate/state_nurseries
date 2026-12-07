@@ -59,6 +59,25 @@
         @endif
     </dl>
 
+    @if ($offerings->isNotEmpty())
+        <h2 class="mt-8 text-lg font-semibold">Plants in the {{ $offerings->first()->season }} catalog</h2>
+        <p class="text-sm text-stone-600">{{ $offerings->count() }} listings{{ $offerings->max('checked_on') ? ', checked '.$offerings->max('checked_on')->format('F j, Y') : '' }}. Stock changes during the season: the store has the final word.</p>
+        <ul class="mt-3 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white text-sm">
+            @foreach ($offerings as $offering)
+                <li class="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2">
+                    <a class="text-green-800 underline" href="{{ route('plants.show', $offering->species) }}">{{ Str::ucfirst($offering->species->common_name) }}</a>
+                    <span class="text-stone-600">
+                        {{ $offering->stock_type->label() }}@if ($offering->size_or_age !== ''), {{ $offering->size_or_age }}@endif
+                        @if ($offering->priceLabel()) · {{ $offering->priceLabel() }}@endif
+                        @if ($offering->in_stock === false) · sold out @endif
+                    </span>
+                </li>
+            @endforeach
+        </ul>
+    @else
+        <p class="mt-8 text-sm text-stone-600">We don't have this nursery's plant list yet. See the store for what it sells.</p>
+    @endif
+
     @if ($nursery->last_verified)
         <p class="mt-4 text-sm text-stone-500">Last verified {{ $nursery->last_verified->format('F j, Y') }}.</p>
     @endif

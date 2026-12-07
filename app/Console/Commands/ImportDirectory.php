@@ -7,6 +7,7 @@ use App\Enums\SalesMode;
 use App\Enums\StateStatus;
 use App\Models\Nursery;
 use App\Models\State;
+use App\Support\CsvFile;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -30,8 +31,8 @@ class ImportDirectory extends Command
         $dir = rtrim($this->option('dir') ?: base_path('data'), '/');
 
         try {
-            $states = $this->readCsv("$dir/states.csv");
-            $nurseries = $this->readCsv("$dir/nurseries.csv");
+            $states = CsvFile::read("$dir/states.csv");
+            $nurseries = CsvFile::read("$dir/nurseries.csv");
             $this->validateStates($states);
             $this->validateNurseries($nurseries, array_column($states, 'code'));
         } catch (RuntimeException $e) {
@@ -87,38 +88,6 @@ class ImportDirectory extends Command
         }
 
         return self::SUCCESS;
-    }
-
-    /**
-     * Reads a CSV with a header row. Empty cells become null.
-     *
-     * @return list<array<string, string|null>>
-     */
-    private function readCsv(string $path): array
-    {
-        if (! is_readable($path)) {
-            throw new RuntimeException("Can't read $path.");
-        }
-
-        $handle = fopen($path, 'r');
-        $header = fgetcsv($handle, escape: '');
-        $rows = [];
-        $line = 1;
-        while (($cells = fgetcsv($handle, escape: '')) !== false) {
-            $line++;
-            if ($cells === [null]) {
-                continue; // blank line
-            }
-            if (count($cells) !== count($header)) {
-                throw new RuntimeException(sprintf('%s line %d has %d columns; the header has %d.', basename($path), $line, count($cells), count($header)));
-            }
-            $row = array_combine($header, array_map(fn ($v) => trim($v) === '' ? null : trim($v), $cells));
-            $row['_line'] = $line;
-            $rows[] = $row;
-        }
-        fclose($handle);
-
-        return $rows;
     }
 
     private function validateStates(array $rows): void

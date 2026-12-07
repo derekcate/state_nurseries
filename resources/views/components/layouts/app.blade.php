@@ -13,9 +13,14 @@
     </head>
     <body class="min-h-screen bg-stone-50 text-stone-900 antialiased flex flex-col">
         <header class="bg-green-900 text-white">
-            <div class="mx-auto max-w-4xl px-4 py-4">
-                <a href="{{ route('home') }}" class="text-xl font-semibold tracking-tight hover:underline">{{ config('app.name') }}</a>
-                <p class="text-sm text-green-100">Tree and plant seedlings from state-run nurseries</p>
+            <div class="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <a href="{{ route('home') }}" class="text-xl font-semibold tracking-tight hover:underline">{{ config('app.name') }}</a>
+                    <p class="text-sm text-green-100">Tree and plant seedlings from state-run nurseries</p>
+                </div>
+                @unless (request()->routeIs('home', 'search'))
+                    <x-search-box :compact="true" class="sm:w-72" />
+                @endunless
             </div>
         </header>
 

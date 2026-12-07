@@ -1,6 +1,11 @@
 <x-layouts.app :description="'Find state-run tree and plant nurseries in all 50 states: online stores, order forms, and who can buy.'">
-    <h1 class="text-2xl font-semibold">State tree nurseries, state by state</h1>
-    <p class="mt-2 text-stone-700">
+    <h1 class="text-2xl font-semibold">Find seedlings from state tree nurseries</h1>
+    <p class="mt-2 text-stone-700">Search for a plant to see which state nurseries sell it.</p>
+    <x-search-box class="mt-4" />
+    <x-catalog-coverage class="mt-2" />
+
+    <h2 class="mt-10 text-xl font-semibold">State by state</h2>
+    <p class="mt-1 text-stone-700">
         {{ $counts['has_nursery'] }} states run a nursery that sells seedlings to the public or to landowners.
         {{ $counts['state_linked'] }} more point buyers to another option, and {{ $counts['none'] }} have none.
         Pick a state to see where to buy.

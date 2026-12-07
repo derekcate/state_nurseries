@@ -16,7 +16,10 @@ State Nurseries: a public Laravel site indexing US state-run tree nurseries, sea
 
 ## Commands
 - `php artisan serve`: local site at http://localhost:8000. Run `npm run dev` alongside it while editing CSS, or `npm run build` once.
-- `php artisan import:directory`: load `data/states.csv` and `data/nurseries.csv`. Safe to run again; imports nothing if a file has an error.
+- `php artisan import:all`: load all CSV data (directory, then species, then offerings). Each step is safe to run again and imports nothing if a file has an error. `deploy.sh` runs it on the server.
+  - `import:directory`: `data/states.csv`, `data/nurseries.csv`.
+  - `import:species`: `data/species.csv`, `data/species_aliases.csv`.
+  - `import:offerings`: `data/offerings/<season>/<nursery-slug>.csv`. Rows that match no single species are skipped and listed: add an alias (kind `catalog` for misspellings) and import again.
 - `php artisan test`: full test suite (runs on the MySQL database `state_nurseries_test`). Run it before every commit and deploy.
 - `vendor/bin/pint`: code formatting.
 
@@ -33,5 +36,11 @@ State Nurseries: a public Laravel site indexing US state-run tree nurseries, sea
 
 Same account and conventions as `~/git/job_application_tracker` (see its CLAUDE.md): over SSH, plain `php` is PHP 4.4.9, so always use `php8.4-cli`, including in cron and scripts; Composer is `php8.4-cli ~/bin/composer.phar`; there is no Node on the server, so build assets locally and rsync `public/build`; `public/.htaccess` needs `RewriteBase /`; code arrives by `git pull` with a read-only deploy key.
 
+## Data conventions
+- Plant names are compared only through `App\Support\SpeciesName::normalize()`, on both aliases and search terms. A name shared by two species ("red cedar") is never guessed.
+- Pages show `offerings.checked_on` (set in the CSV by whoever checked the catalog), never `imported_at`, which changes on every deploy.
+- Plant lists cover only some nurseries. Pages that list sellers must keep the "Plant lists are in for N of 30" note (`<x-catalog-coverage>`).
+
 ## Importers
-Be polite to these small government sites: low request rates, an honest generic User-Agent (project name and site URL, no personal email), respect robots.txt, and at most weekly runs during a sale season.
+- Maryland (nursery.dnr.maryland.gov) and Missouri (mdc.mo.gov) disallow Anthropic's crawlers in robots.txt: never fetch them. Ask Derek to enter those catalogs.
+- Be polite to these small government sites: low request rates, an honest generic User-Agent (project name and site URL, no personal email), respect robots.txt, and at most weekly runs during a sale season.

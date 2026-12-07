@@ -29,7 +29,14 @@ class DirectoryController extends Controller
     public function nursery(Nursery $nursery): View
     {
         $nursery->load(['state', 'alsoServes']);
+        $latestSeason = $nursery->offerings()->max('season');
+        $offerings = $latestSeason === null ? collect() : $nursery->offerings()
+            ->where('season', $latestSeason)
+            ->with('species')
+            ->get()
+            ->sortBy(fn ($o) => [mb_strtolower($o->species->common_name), $o->raw_name])
+            ->values();
 
-        return view('directory.nursery', ['nursery' => $nursery]);
+        return view('directory.nursery', ['nursery' => $nursery, 'offerings' => $offerings]);
     }
 }

@@ -1,0 +1,77 @@
+<?php
+
+use App\Models\Offering;
+
+beforeEach(function () {
+    $this->travelTo('2026-12-07 12:00:00');
+    $this->artisan('import:all')->assertSuccessful();
+});
+
+it('finds loblolly pine by common name', function () {
+    $this->get('/search?q=loblolly+pine')
+        ->assertOk()
+        ->assertSee('1 plant matches')
+        ->assertSee('Pinus taeda')
+        ->assertSee('West Texas Nursery')
+        ->assertSee('Virginia Department of Forestry Nurseries')
+        ->assertSee('Pine, Loblolly Elite Open Pollinated (OP) 1-0 (Pinus taeda)')
+        ->assertSee('$3.00 each')
+        ->assertDontSee('Kansas Forest Service Tree Store');
+});
+
+it('finds loblolly pine by scientific name and by partial words', function (string $q) {
+    $this->get('/search?q='.urlencode($q))->assertOk()->assertSee('Loblolly pine');
+})->with(['Pinus taeda', 'pinus t', 'LOBLOLLY', 'old-field pine']);
+
+it('shows both species for an ambiguous name, listed ones first', function () {
+    $this->get('/search?q=red+cedar')
+        ->assertOk()
+        ->assertSeeInOrder(['Eastern redcedar', 'Kansas Forest Service Tree Store', 'Western redcedar', 'None of the plant lists we have include it yet']);
+});
+
+it('says how much of the directory has plant lists', function () {
+    $this->get('/search?q=oak')
+        ->assertOk()
+        ->assertSee('Plant lists are in for 3 of 30 state nurseries so far')
+        ->assertSee('(Kansas, Texas and Virginia)');
+});
+
+it('handles empty, short and unknown searches', function () {
+    $this->get('/search')->assertOk()->assertDontSee('match');
+    $this->get('/search?q=x')->assertOk()->assertSee('Type at least two letters');
+    $this->get('/search?q=zzzz')->assertOk()->assertSee('No plants match');
+});
+
+it('escapes the search term', function () {
+    $this->get('/search?q='.urlencode('<script>alert(1)</script>'))
+        ->assertOk()
+        ->assertDontSee('<script>alert(1)</script>', false);
+});
+
+it('shows a plant page', function () {
+    $this->get('/plants/bur-oak')
+        ->assertOk()
+        ->assertSee('Where to buy bur oak seedlings', false)
+        ->assertSee('Quercus macrocarpa')
+        ->assertSee('https://plants.usda.gov/plant-profile/QUMA2')
+        ->assertSee('$21.00 for 100')
+        ->assertSee('checked December 7, 2026')
+        ->assertDontSee('marcrocarpa</', false); // catalog misspellings aren't listed as "also called"
+});
+
+it('lists a nursery plants on its page', function () {
+    $this->get('/nurseries/kansas-forest-service-tree-store')
+        ->assertOk()
+        ->assertSee('Plants in the 2026-27 catalog')
+        ->assertSee(route('plants.show', 'bur-oak'));
+});
+
+it('labels offerings from an older season', function () {
+    Offering::query()->update(['season' => '2025-26']);
+
+    $this->get('/plants/bur-oak')->assertOk()->assertSee('2025-26 catalog');
+});
+
+it('returns 404 for an unknown plant', function () {
+    $this->get('/plants/nope')->assertNotFound();
+});
