@@ -4,6 +4,8 @@
 
 A public website that indexes state-run tree and plant nurseries in the US and lets visitors search by plant. Someone who types "loblolly pine" (or "Pinus taeda") should see every state nursery that sells it, with a link to the nursery's store, the stock type and the season.
 
+Live address (planned): https://statenurseries.cateenterprises.com
+
 ## Current status (Dec 2026)
 
 - **Done:** Research on all 50 states. See [research/state_nurseries_notes.md](research/state_nurseries_notes.md).
@@ -11,73 +13,106 @@ A public website that indexes state-run tree and plant nurseries in the US and l
   - 6 states have a state-linked option, such as conservation districts or another state's nursery.
   - 14 have none.
 - **Done:** Seed list of the 30 nursery states with store links: [data/state_nurseries.csv](data/state_nurseries.csv).
-- **Next:** Phase 1 below, on the Linux dev laptop.
+- **Done:** Plan review (2026-12-05). Decisions are recorded in the next section.
+- **In progress:** Derek is setting up the subdomain, SSL and database in Ionos.
+- **Next:** Phase 1 below.
+
+## Decisions (2026-12-05)
+
+| Topic | Decision |
+|---|---|
+| Framework | **Laravel 13** with Blade, the same as job_application_tracker, but **without** the Livewire starter kit, because visitors don't log in. It already runs on the same Ionos account, and `deploy.sh` can be adapted from that project. |
+| Local database | **MySQL 8.0** (already installed). Don't install MariaDB: on Ubuntu it replaces MySQL, which job_application_tracker uses, and Ubuntu's MariaDB is 10.11, not 11.8. |
+| Production database | **MariaDB 11.8** on Ionos (`DB_CONNECTION=mariadb`). Use only SQL that both MySQL and MariaDB support. |
+| Collation | Set **`utf8mb4_unicode_ci`** explicitly. MySQL 8's default (`utf8mb4_0900_ai_ci`) doesn't exist in MariaDB. |
+| Search | A normalized alias column searched with `LIKE`. **No FULLTEXT:** it skips short words and stopwords, ranks differently on MySQL and MariaDB, and isn't needed for a few thousand rows. |
+| Source of truth | Curated data (states, nurseries, species, aliases, hand-entered offerings) lives in **CSV files in git**. The database can always be rebuilt from them. |
+| Scope | State-run nurseries only, for now. `operator_type` leaves room for conservation districts later. |
+| Devices | **Phones first.** Most visitors to a public site will be on phones. |
 
 ## Stack
 
-This setup mirrors the production web host:
-
-- Linux, PHP 8.x and MariaDB 10.6+.
-- Plain PHP with PDO and prepared statements. No framework, so it deploys to ordinary shared hosting. Composer only if a library earns its place, such as a PDF text extractor.
-- Schema changes as numbered SQL migration files, applied in order.
-- Config (DB credentials) in `config/config.local.php`, which git ignores. A committed `config/config.example.php` shows the keys.
+- PHP 8.4 and Laravel 13, Blade templates and Tailwind (built locally with Vite, since the server has no Node). Pest for tests.
+- MySQL 8.0 locally, MariaDB 11.8 in production. Laravel migrations for schema changes.
+- Secrets live in the gitignored `.env`; `.env.example` is committed as the template.
+- Hosting: Ionos shared hosting, the same account as job_application_tracker. See that project's CLAUDE.md for server details (`php8.4-cli`, composer.phar, deploy keys, `RewriteBase /`, cron).
 
 ## Repository layout (planned)
 
+Standard Laravel layout, plus:
+
 ```
-public/        web root: index.php, search.php, nursery.php, species.php, assets/
-src/           shared PHP: db connection, queries, view helpers
-sql/           001_schema.sql, 002_seed_states.sql, ...
-scripts/       PHP CLI tools: CSV import, catalog importers, link checker
-data/          seed CSVs (nurseries, species, offerings)
+data/          CSV source of truth: states.csv, nurseries.csv, species.csv,
+               species_aliases.csv, offerings/<state>-<season>.csv
 research/      source notes and the original ChatGPT document
-config/        config.example.php (committed), config.local.php (ignored)
+app/Console/Commands/   import commands, catalog importers, link checker
 ```
 
 ## Data model
 
 ```
-state            code CHAR(2) PK, name
+state            code CHAR(2) PK, name, slug,
+                 status (has_nursery | state_linked | none),
+                 status_note TEXT, status_url
+                 -- "No state nursery; Delaware buys through Maryland's" lives here,
+                 -- not in fake nursery rows.
 
-nursery          id, state_code -> state, name, operator, operator_type
-                 (state_agency | state_university | district | other),
-                 sales_mode (online_store | form_phone | state_linked | none),
+nursery          id, state_code -> state, name, slug, operator,
+                 operator_type (state_agency | state_university | district | other),
+                 sales_mode (online_store | form_phone),
                  store_url, info_url, phone, email,
-                 in_state_only BOOL NULL, ships BOOL NULL,
+                 eligibility TEXT            -- "Must be planted in Minnesota", "Must own 1+ acre in NM"
+                 sells_out_of_state BOOL NULL, ships BOOL NULL,
+                 conservation_only BOOL NULL,
+                 min_order VARCHAR NULL      -- "300 seedlings", "$100"
                  ordering_season VARCHAR, notes TEXT, last_verified DATE
 
-species          id, scientific_name (unique), common_name, slug,
-                 plant_type (conifer | hardwood | shrub | vine | grass | forb | other)
+nursery_serves_state
+                 nursery_id -> nursery, state_code -> state  (PK both)
+                 -- Maryland's Ayton nursery also serves Delaware.
 
-species_alias    id, species_id -> species, name, kind (common | scientific | trade)
-                 -- "loblolly pine", "Pinus taeda", "old-field pine" all resolve
-                 -- to one species. Catalog spellings go here as well.
+species          id, scientific_name (unique), common_name, slug (unique),
+                 usda_symbol VARCHAR NULL unique   -- e.g. PITA, from USDA PLANTS
+                 plant_type (conifer | hardwood | shrub | vine | grass | forb | other)
+                 -- Hybrids and named cultivars that aren't really the base species
+                 -- (hybrid poplar, Dunstan chestnut) get their own row.
+
+species_alias    id, species_id -> species, name, name_normalized (indexed),
+                 kind (common | scientific | trade | catalog)
+                 -- NOT unique on name: "red cedar" is both Juniperus virginiana
+                 -- and Thuja plicata. Search shows both.
 
 offering         id, nursery_id -> nursery, species_id -> species,
                  season VARCHAR ('2026-27'), stock_type (bareroot | container | plug | seed),
-                 size_or_age VARCHAR, bundle_size INT, price DECIMAL NULL,
+                 size_or_age VARCHAR, bundle_size INT NULL,
+                 price DECIMAL(12,2) NULL, price_unit (each | bundle) NULL,
                  in_stock BOOL NULL, raw_name VARCHAR, source_url,
-                 imported_at DATETIME, import_run_id -> import_run
+                 imported_at DATETIME, import_run_id -> import_run NULL
+                 UNIQUE (nursery_id, season, raw_name, stock_type, size_or_age)
 
-import_run       id, nursery_id, source_type (manual | shopify | woocommerce | pdf | html),
+import_run       id, nursery_id -> nursery,
+                 source_type (manual | shopify | woocommerce | pdf | html),
                  started_at, finished_at, rows_seen, rows_matched, notes
 
-unmatched_name   id, nursery_id, raw_name, first_seen, resolved_species_id NULL
-                 -- catalog names that didn't match an alias wait here for review
+unmatched_name   id, nursery_id -> nursery, raw_name, first_seen,
+                 resolved_species_id NULL
+                 UNIQUE (nursery_id, raw_name)
 ```
 
 Design notes:
 
-- **Species are the search key.** All matching runs through `species_alias`, so variants like "Pine, Loblolly" and "Loblolly Pine (improved)" map to one species. New raw names go into `unmatched_name` until someone links them once.
+- **Enum-like fields are string columns backed by PHP enums**, not MySQL `ENUM` (same convention as job_application_tracker).
+- **Species are the search key.** All matching runs through `species_alias.name_normalized`: lowercase, punctuation stripped, and "Pine, Loblolly" turned into "loblolly pine." A catalog spelling that doesn't match goes into `unmatched_name` until someone links it once; that link becomes a new `catalog` alias.
+- **Ambiguous names are never guessed.** If a raw name matches more than one species, the importer sends it to `unmatched_name`.
 - **Seasons, not snapshots.** Nurseries sell seasonally, so offerings are keyed by season. The site shows the current or most recent season and labels anything older.
-- **States with no nursery stay in the database** (`sales_mode = none`, or `state_linked`). That way the state page can say "no state nursery; try X."
-- **Varieties:** the catalogs include things like "improved loblolly" and "Chinese chestnut, Dunstan." Keep the variety text in `offering.raw_name` and still link the offering to the base species.
+- **Re-imports are safe to repeat.** An import replaces one nursery's offerings for one season inside a single transaction.
+- **Varieties:** keep the variety text ("improved loblolly") in `offering.raw_name` and link to the species. Real hybrids get their own species row (see above).
+- **Prices:** store them with `price_unit`; show them only for the current season.
 
 ## Search
 
-- One search box. Matching runs against `species.common_name`, `species.scientific_name` and `species_alias.name`.
-- Use a MariaDB `FULLTEXT` index on the alias names. Fall back to `LIKE 'term%'` for very short or partial input ("oak", "pin").
-- Results are grouped by species, then listed by nursery, with columns for state, store link, stock type and season.
+- One search box. Normalize the input the same way as `name_normalized`, then match with `LIKE 'term%'` and `LIKE '% term%'` (start of any word), across aliases, common names and scientific names.
+- Results are grouped by species, then listed by nursery, with columns for state, store link, stock type, season, and badges for eligibility limits ("in-state only," "conservation use only," minimum order).
 - Filters, added later: state, "sells to out-of-state buyers," stock type and plant type.
 - Autocomplete from the alias table is a cheap win once the data exists.
 
@@ -94,45 +129,52 @@ The 30 nurseries publish their stock in a few different formats, so importers ar
 
 Rules for importers:
 
-- Be polite: low request rates, an honest User-Agent, and respect for robots.txt. These are small government sites.
+- Be polite: low request rates, an honest User-Agent (a generic project name and the site URL, no personal email), and respect for robots.txt. These are small government sites.
 - Run each source at most weekly during its sale season. Most catalogs change once a year.
 - Import into the staging tables (`import_run`, raw names). Promote rows to `offering` only after species matching.
 - Keep manual CSV entry as a first-class path, since some nurseries will never be worth automating.
 
 ## Phases
 
+Get Derek's confirmation before starting each phase.
+
 **Phase 0: Repo and research (done)**
 - Research, seed CSV, this plan, git repo.
 
 **Phase 1: Skeleton and directory (MVP, no plant data yet)**
-- Dev environment on the Linux laptop: PHP, MariaDB, local vhost or `php -S`.
-- `sql/001_schema.sql` with all the tables above, plus a seed for the 50 states.
-- `scripts/import_nurseries.php` loads `data/state_nurseries.csv`. Extend the CSV with columns for sales_mode, operator, notes and so on, taken from the research notes, and include all 50 states.
-- Pages: a home page with the state list and the nursery directory, plus a nursery detail page.
-- Deploy to the host to prove the pipeline works end to end.
+- Ionos (Derek): subdomain `statenurseries.cateenterprises.com`, document root (e.g. `/derek/sn/public`), PHP 8.4, SSL certificate, a new MariaDB 11.8 database.
+- Local: MySQL databases `state_nurseries` and `state_nurseries_test` and an app user (Derek types the password).
+- New Laravel 13 app in this repo (Blade, Tailwind, Pest). Tests run on MySQL, like job_application_tracker.
+- Migrations for all the tables above.
+- `data/states.csv` (all 50 states with status and note) and `data/nurseries.csv` (the 30 nurseries, extended with operator, sales mode, eligibility, minimum order and so on from the research notes). An `import:directory` command loads both and can be run again safely.
+- Pages: a home page with the state list, a state page and a nursery page. Each nursery page shows "last verified." The site footer has a "not affiliated with any state agency" note and a "report a correction" link.
+- A GitHub deploy key, server `.env`, and `deploy.sh` adapted from job_application_tracker. Deploy to prove the pipeline works end to end.
 
 **Phase 2: Species and search, with manual data**
-- Seed `species` and `species_alias` with about 150 common conservation species. Start from the species that appear across the catalogs.
+- Seed `species` and `species_alias` with about 150 common conservation species from the USDA PLANTS database (accepted names, common names, synonyms, symbol). Start from the species that appear across the catalogs.
 - Hand-enter offerings for 3–5 nurseries with easy catalogs (e.g., Virginia, North Carolina, Missouri, Maryland, Iowa) as CSV in `data/offerings/`.
 - Build the search page and species page. This is the "loblolly pine" milestone.
 
 **Phase 3: Importers**
 - Write the Shopify importer first (Kansas, West Texas), then WooCommerce, then HTML parsers for the large stores.
-- Add an admin page (password-protected) or a CLI to resolve `unmatched_name` entries.
+- A password-protected admin page (or an artisan command) to resolve `unmatched_name` entries. Resolutions are written back to `data/species_aliases.csv` so git stays the source of truth.
 
 **Phase 4: Upkeep**
-- A link checker (cron) that records HTTP status and redirects and flags nurseries whose store URL broke. Several URLs already redirect: buynctrees.com goes to Turbify, the Arkansas store link goes to mip.agri.arkansas.gov, and INForestryX.com goes to a dead site.
-- Show "last verified" dates on nursery pages.
+- A link checker (scheduled command) that records HTTP status and redirects and flags nurseries whose store URL broke. Several URLs already redirect: buynctrees.com goes to Turbify, the Arkansas store link goes to mip.agri.arkansas.gov, and INForestryX.com goes to a dead site.
+- The Ionos cron runs the scheduler every 15 minutes, using `php8.4-cli` explicitly.
 - A seasonal refresh checklist: most stores open between July and October.
 
 **Phase 5: Polish**
 - A US map on the home page, plus filters.
-- Species pages with a short description and native range. These matter for SEO, because "where to buy loblolly pine seedlings" is the query people actually type.
+- Species pages with a short description and native range. These matter for SEO, because "where to buy loblolly pine seedlings" is the query people actually type. Add a sitemap and descriptive page titles.
 - Optional: list conservation-district sales for states with no nursery.
+- If analytics are added, add a privacy page.
 
 ## Open questions
 
-- **Scope beyond state nurseries.** Should the site include conservation-district and NRD sales (Nebraska, South Dakota, Wyoming), or other public nurseries? Start with state nurseries only and leave room in `operator_type`.
-- **Prices.** Show them, or only show availability? Prices change every season and go stale fast. Store them, but consider showing them only for the current season.
-- **Residency limits.** Many nurseries sell only to in-state buyers or only for conservation use. Show these as badges so out-of-state visitors aren't misled.
-- **Hosting versions.** Confirm the host's PHP and MariaDB versions before using newer features (e.g., JSON columns, `RETURNING`).
+- **Scope beyond state nurseries.** Should the site later include conservation-district and NRD sales (Nebraska, South Dakota, Wyoming), or other public nurseries? For now, state nurseries only.
+- **Prices.** Stored with their unit; shown only for the current season. Revisit once real data is in.
+
+## Settled questions
+
+- **Hosting versions:** Ionos runs PHP 8.4 and MariaDB 11.8. JSON columns are fine. Avoid `RETURNING`: MariaDB has it but MySQL 8 doesn't, so it would fail locally.

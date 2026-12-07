@@ -6,4 +6,4 @@ An index of US state-run tree and plant nurseries, with search by plant species 
 - [data/state_nurseries.csv](data/state_nurseries.csv): states that run a nursery selling to the public, with store links
 - [research/state_nurseries_notes.md](research/state_nurseries_notes.md): status of all 50 states, sources and caveats
 
-Stack: PHP 8 and MariaDB on Linux.
+Stack: PHP 8.4 and Laravel 13; MySQL 8 locally, MariaDB 11.8 in production (Ionos).
