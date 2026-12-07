@@ -26,6 +26,11 @@ State Nurseries: a public Laravel site indexing US state-run tree nurseries, sea
 - Repo: https://github.com/derekcate/state_nurseries
 
 ## Production: Ionos shared hosting
+- Live at https://statenurseries.cateenterprises.com (first deployed 2026-12-07). App folder `~/derek/sn`; document root `/derek/sn/public`. Database is MariaDB 11.8 (`DB_CONNECTION=mariadb`), `QUEUE_CONNECTION=sync`.
+- Deploy with `./deploy.sh` from the laptop: tests, build, upload `public/build`, `git pull`, composer install, migrate, `import:directory`, caches. It needs `main` committed and pushed. It reaches the server through the SSH nickname `jat-prod` (same Ionos account as job_application_tracker).
+- The server pulls from GitHub with a read-only deploy key (`~/.ssh/sn_deploy`, SSH nickname `github-sn` on the server).
+- Config is cached in production: after editing the server `.env`, run `php8.4-cli artisan config:cache` in `~/derek/sn`, or the change is ignored.
+
 Same account and conventions as `~/git/job_application_tracker` (see its CLAUDE.md): over SSH, plain `php` is PHP 4.4.9, so always use `php8.4-cli`, including in cron and scripts; Composer is `php8.4-cli ~/bin/composer.phar`; there is no Node on the server, so build assets locally and rsync `public/build`; `public/.htaccess` needs `RewriteBase /`; code arrives by `git pull` with a read-only deploy key.
 
 ## Importers

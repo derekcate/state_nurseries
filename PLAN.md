@@ -14,8 +14,8 @@ Live address (planned): https://statenurseries.cateenterprises.com
   - 14 have none.
 - **Done:** [data/states.csv](data/states.csv) (all 50 states) and [data/nurseries.csv](data/nurseries.csv) (the 30 nurseries), built from the research notes.
 - **Done:** Plan review (2026-12-05). Decisions are recorded in the next section.
-- **Phase 1, local part done (2026-12-07):** Laravel skeleton, all migrations, `import:directory`, the home, state and nursery pages, and tests.
-- **Next:** the first deploy to Ionos (`deploy.sh`, server `.env`).
+- **Done: Phase 1 (2026-12-07).** Live at https://statenurseries.cateenterprises.com: the home page, a page for each state and each nursery, loaded from the CSVs by `import:directory` and deployed with `./deploy.sh`.
+- **Next:** Phase 2 (species and search).
 
 ## Decisions (2026-12-05)
 
@@ -141,7 +141,7 @@ Get Derek's confirmation before starting each phase.
 **Phase 0: Repo and research (done)**
 - Research, seed CSV, this plan, git repo.
 
-**Phase 1: Skeleton and directory (MVP, no plant data yet)**
+**Phase 1: Skeleton and directory (done 2026-12-07)**
 - Ionos (Derek): subdomain `statenurseries.cateenterprises.com`, document root (e.g. `/derek/sn/public`), PHP 8.4, SSL certificate, a new MariaDB 11.8 database.
 - Local: MySQL databases `state_nurseries` and `state_nurseries_test` and an app user (Derek types the password).
 - New Laravel 13 app in this repo (Blade, Tailwind, Pest). Tests run on MySQL, like job_application_tracker.
