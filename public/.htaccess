@@ -4,6 +4,14 @@
     </IfModule>
 
     RewriteEngine On
+    # Needed on Ionos shared hosting: without it, the front-controller rule
+    # below loops and every URL except / returns a 500 error.
+    RewriteBase /
+
+    # Send plain HTTP to HTTPS (Ionos's recommended check: HTTPS arrives on
+    # port 443). Must come before the other rules.
+    RewriteCond %{SERVER_PORT} !=443
+    RewriteRule ^(.*)$ https://statenurseries.cateenterprises.com/$1 [R=301,L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
