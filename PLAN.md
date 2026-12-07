@@ -12,10 +12,10 @@ Live address (planned): https://statenurseries.cateenterprises.com
   - 30 states run a nursery that sells to the public or to landowners: 21 through an online store and 9 by form, phone or email.
   - 6 states have a state-linked option, such as conservation districts or another state's nursery.
   - 14 have none.
-- **Done:** Seed list of the 30 nursery states with store links: [data/state_nurseries.csv](data/state_nurseries.csv).
+- **Done:** [data/states.csv](data/states.csv) (all 50 states) and [data/nurseries.csv](data/nurseries.csv) (the 30 nurseries), built from the research notes.
 - **Done:** Plan review (2026-12-05). Decisions are recorded in the next section.
-- **In progress:** Derek is setting up the subdomain, SSL and database in Ionos.
-- **Next:** Phase 1 below.
+- **Phase 1, local part done (2026-12-07):** Laravel skeleton, all migrations, `import:directory`, the home, state and nursery pages, and tests.
+- **Next:** the first deploy to Ionos (`deploy.sh`, server `.env`).
 
 ## Decisions (2026-12-05)
 

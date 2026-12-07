@@ -1,0 +1,24 @@
+<x-layouts.app :description="'Find state-run tree and plant nurseries in all 50 states: online stores, order forms, and who can buy.'">
+    <h1 class="text-2xl font-semibold">State tree nurseries, state by state</h1>
+    <p class="mt-2 text-stone-700">
+        {{ $counts['has_nursery'] }} states run a nursery that sells seedlings to the public or to landowners.
+        {{ $counts['state_linked'] }} more point buyers to another option, and {{ $counts['none'] }} have none.
+        Pick a state to see where to buy.
+    </p>
+
+    <ul class="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
+        @foreach ($states as $state)
+            <li>
+                <a href="{{ route('states.show', $state) }}" class="flex items-baseline justify-between rounded-md border border-stone-200 bg-white px-3 py-2 hover:border-green-700">
+                    <span class="font-medium">{{ $state->name }}</span>
+                    <span @class([
+                        'text-xs',
+                        'text-green-800' => $state->status === \App\Enums\StateStatus::HasNursery,
+                        'text-amber-800' => $state->status === \App\Enums\StateStatus::StateLinked,
+                        'text-stone-500' => $state->status === \App\Enums\StateStatus::None,
+                    ])>{{ $state->status->label() }}</span>
+                </a>
+            </li>
+        @endforeach
+    </ul>
+</x-layouts.app>

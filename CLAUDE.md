@@ -14,8 +14,14 @@ State Nurseries: a public Laravel site indexing US state-run tree nurseries, sea
 - Enum-like fields are string columns backed by PHP enums, never MySQL `ENUM`.
 - Curated data lives in CSV files under `data/` and is the source of truth; the database is rebuilt from them by import commands that are safe to run again.
 
+## Commands
+- `php artisan serve`: local site at http://localhost:8000. Run `npm run dev` alongside it while editing CSS, or `npm run build` once.
+- `php artisan import:directory`: load `data/states.csv` and `data/nurseries.csv`. Safe to run again; imports nothing if a file has an error.
+- `php artisan test`: full test suite (runs on the MySQL database `state_nurseries_test`). Run it before every commit and deploy.
+- `vendor/bin/pint`: code formatting.
+
 ## Local environment (Ubuntu 24.04 laptop)
-- MySQL 8.0.46 on 127.0.0.1. `root` uses `auth_socket` (`sudo mysql`). Don't install MariaDB: it would replace MySQL, which job_application_tracker also uses.
+- MySQL 8.0.46 on 127.0.0.1. `root` uses `auth_socket` (`sudo mysql`). App DB `state_nurseries`, test DB `state_nurseries_test`, user `sn_app@localhost` (password in `.env`). Don't install MariaDB: it would replace MySQL, which job_application_tracker also uses.
 - PHP 8.4.27, Composer at `/usr/local/bin/composer`, Node via nvm (`~/.nvm`).
 - Repo: https://github.com/derekcate/state_nurseries
 

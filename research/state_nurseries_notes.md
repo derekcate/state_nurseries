@@ -1,6 +1,6 @@
 # State Nurseries: research notes
 
-Researched December 2026. All 50 states are listed below. `../data/state_nurseries.csv` contains groups 1 and 2: states where a state agency or state university runs its own nursery and sells seedlings to the public or to landowners.
+Researched December 2026. All 50 states are listed below. `../data/nurseries.csv` contains groups 1 and 2, and `../data/states.csv` lists all 50 states: states where a state agency or state university runs its own nursery and sells seedlings to the public or to landowners.
 
 ## 1. State nursery with an online store (21)
 

@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Nursery;
+use App\Models\State;
+use Illuminate\View\View;
+
+class DirectoryController extends Controller
+{
+    public function home(): View
+    {
+        $states = State::orderBy('name')->get();
+
+        return view('directory.home', [
+            'states' => $states,
+            'counts' => $states->countBy(fn (State $state) => $state->status->value)->all()
+                + ['has_nursery' => 0, 'state_linked' => 0, 'none' => 0],
+        ]);
+    }
+
+    public function state(State $state): View
+    {
+        $state->load(['nurseries' => fn ($q) => $q->orderBy('name'), 'servedBy.state']);
+
+        return view('directory.state', ['state' => $state]);
+    }
+
+    public function nursery(Nursery $nursery): View
+    {
+        $nursery->load(['state', 'alsoServes']);
+
+        return view('directory.nursery', ['nursery' => $nursery]);
+    }
+}

@@ -1,0 +1,59 @@
+<?php
+
+beforeEach(function () {
+    $this->artisan('import:directory')->assertSuccessful();
+});
+
+it('lists all 50 states on the home page', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('30 states run a nursery')
+        ->assertSee('Wyoming')
+        ->assertSee(route('states.show', 'north-carolina'));
+});
+
+it('shows the nursery on a state page', function () {
+    $this->get('/states/minnesota')
+        ->assertOk()
+        ->assertSee('State Forest Nursery (Badoura)')
+        ->assertSee('In-state buyers only')
+        ->assertSee('Minimum order: 300 seedlings')
+        ->assertSee('https://webapps.dnr.state.mn.us/nursery');
+});
+
+it('shows the note and the serving nursery for a state-linked state', function () {
+    $this->get('/states/delaware')
+        ->assertOk()
+        ->assertSee('Delaware has no nursery of its own')
+        ->assertSee('Nurseries in other states that serve Delaware')
+        ->assertSee('John S. Ayton State Tree Nursery');
+});
+
+it('shows the note for a state with no nursery', function () {
+    $this->get('/states/connecticut')
+        ->assertOk()
+        ->assertSee('No state nursery')
+        ->assertSee('closed in 2005')
+        ->assertDontSee('Nurseries in');
+});
+
+it('shows nursery details', function () {
+    $this->get('/nurseries/new-york-saratoga-tree-nursery')
+        ->assertOk()
+        ->assertSee('Order by form or phone')
+        ->assertSee('How to order')
+        ->assertSee('tel:5185871120', false)
+        ->assertSee('Last verified December 5, 2026');
+});
+
+it('lists the other states a nursery serves', function () {
+    $this->get('/nurseries/maryland-ayton-state-tree-nursery')
+        ->assertOk()
+        ->assertSee('Also serves')
+        ->assertSee(route('states.show', 'delaware'));
+});
+
+it('returns 404 for unknown pages', function () {
+    $this->get('/states/atlantis')->assertNotFound();
+    $this->get('/nurseries/nope')->assertNotFound();
+});
