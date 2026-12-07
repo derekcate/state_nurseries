@@ -4,3 +4,9 @@
 *.pdf binary
 *.png binary
 *.jpg binary
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
