@@ -5,6 +5,7 @@ use App\Catalog\Nurseries\Idaho;
 use App\Catalog\Nurseries\Illinois;
 use App\Catalog\Nurseries\Iowa;
 use App\Catalog\Nurseries\Kansas;
+use App\Catalog\Nurseries\Maryland;
 use App\Catalog\Nurseries\Minnesota;
 use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
@@ -73,6 +74,7 @@ return [
         'illinois-mason-state-tree-nursery' => Illinois::class,
         'iowa-state-forest-nursery' => Iowa::class,
         'kansas-forest-service-tree-store' => Kansas::class,
+        'maryland-ayton-state-tree-nursery' => Maryland::class,
         'minnesota-state-forest-nursery' => Minnesota::class,
         'montana-conservation-seedling-nursery' => Montana::class,
         'north-carolina-forest-service-nurseries' => NorthCarolina::class,

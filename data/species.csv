@@ -21,6 +21,7 @@ Chamaecyparis thyoides,Atlantic white-cedar,CHTH2,conifer
 Pinus nigra,Austrian pine,PINI,conifer
 Taxodium distichum,baldcypress,TADI2,conifer
 Abies balsamea,balsam fir,ABBA,conifer
+Prunus maritima,beach plum,PRMA2,shrub
 Salix bebbiana,Bebb willow,SABE2,shrub
 Artemisia tridentata,big sagebrush,ARTR2,shrub
 Acer grandidentatum,bigtooth maple,ACGR3,hardwood
@@ -54,6 +55,7 @@ Frangula purshiana,cascara buckthorn,FRPU7,shrub
 Ulmus crassifolia,cedar elm,ULCR,hardwood
 Quercus pagoda,cherrybark oak,QUPA5,hardwood
 Quercus montana,chestnut oak,QUMO4,hardwood
+Prunus angustifolia,Chickasaw plum,PRAN3,shrub
 Castanea mollissima,Chinese chestnut,,hardwood
 Quercus muehlenbergii,chinkapin oak,QUMU,hardwood
 Prunus virginiana,chokecherry,PRVI,shrub
@@ -144,6 +146,7 @@ Quercus palustris,pin oak,QUPA2,hardwood
 Pinus edulis,pinyon pine,PIED,conifer
 Populus deltoides ssp. monilifera,plains cottonwood,PODEM,hardwood
 Pinus ponderosa,ponderosa pine,PIPO,conifer
+Ilex decidua,possumhaw,ILDE,shrub
 Quercus stellata,post oak,QUST,hardwood
 Echinacea purpurea,purple coneflower,ECPU,forb
 Salvia dorrii,purple sage,SADO4,forb
@@ -188,6 +191,7 @@ Elymus trachycaulus,slender wheatgrass,ELTR7,grass
 Rhus glabra,smooth sumac,RHGL,shrub
 Viburnum recognitum,southern arrowwood,VIRE7,shrub
 Catalpa bignonioides,southern catalpa,CABI8,hardwood
+Malus angustifolia,southern crabapple,MAAN,hardwood
 Quercus falcata,southern red oak,QUFA,hardwood
 Pinus strobiformis,southwestern white pine,PIST3,conifer
 Rhus typhina,staghorn sumac,RHTY,shrub

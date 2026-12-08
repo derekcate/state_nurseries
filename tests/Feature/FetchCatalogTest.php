@@ -1,6 +1,8 @@
 <?php
 
+use App\Catalog\FetchException;
 use App\Catalog\Nurseries\Idaho;
+use App\Catalog\Nurseries\Maryland;
 use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
 use App\Catalog\Nurseries\WestTexas;
@@ -190,6 +192,76 @@ it('reads Idaho sizes, multiples, Latin names and sold-out items', function () {
         ->and($rows['Alder, Thinleaf (20 cui Shrub)']->inStock)->toBeFalse()
         ->and($rows['Sumac, Smooth (20 cui Shrub)']->scientificName)->toBe('Rhus glabra');
 });
+
+/**
+ * A Maryland category page, made up from Derek's notes on the layout (not
+ * copied from the site): a table with a plant in every other column, the
+ * name and price in one row and the description two rows down.
+ *
+ * @param  list<array{string, string, string, string, string}>  $plants  name, price, Latin, size, bundle sentence
+ */
+function marylandPage(array $plants, bool $withRule = true): string
+{
+    $top = $bottom = [];
+    foreach ($plants as $i => [$name, $price, $latin, $size, $bundle]) {
+        $top[] = "<td><span itemprop='name'>\n$name\n</span><div class=\"product_productprice\"><b><font>Our Price:</font> \$$price </b></div></td>";
+        $rule = $withRule || $i > 0 ? '<hr id="horizontalrule" />' : '';
+        $bottom[] = "<td><font>$rule<p><em>$latin</em> | $size</p><p>About the plant. <em>Maryland native</em></p><p><em><span>$bundle</span></em></p></font></td>";
+    }
+    $row = fn (array $cells) => '<tr>'.implode('<td></td>', $cells).'</tr>';
+
+    return '<table>'.$row(array_fill(0, count($plants), '<td><img></td>')).$row($top).'<tr><td></td></tr>'.$row($bottom).'</table>';
+}
+
+function fakeMaryland(array $pages): void
+{
+    $base = 'https://nursery.dnr.maryland.gov';
+    Http::fake([
+        $base.'/robots.txt' => Http::response("User-agent: *\nDisallow: /checkout/\nCrawl-delay: 2\n"),
+        $base.'/category-s/1817.htm' => Http::response($pages[0]),
+        $base.'/category-s/1819.htm' => Http::response($pages[1]),
+        $base.'/category-s/1829.htm' => Http::response($pages[2]),
+    ]);
+}
+
+it('reads Maryland plants spread over table rows, keeping a plant on two pages once', function () {
+    $conifers = 'Conifer seedlings are sold in bundles of 50 per species so please place your order accordingly.';
+    $hardwoods = 'Seedlings are sold in bundles of 25 per species.';
+    $plum = ['Chickasaw Plum', '1.10', 'Prunus angustifolia', '1-year seedlings, 12–18"', $hardwoods];
+    fakeMaryland([
+        // The first description has no line before it, as on two of the real ones.
+        marylandPage([
+            ['Loblolly Pine (1st Generation)', '1.25', 'Pinus taeda', '1-year seedlings, 6–8"', $conifers],
+            ['White Pine', '0.90', 'Pinus strobus', '2-year seedlings', $conifers],
+        ], withRule: false),
+        marylandPage([$plum, ['White Oak', '1.50', 'Quercus alba', '1-year seedlings', $hardwoods]]),
+        marylandPage([['Beach Plum', '1.10', 'Prunus maritima', '1-year seedlings', $hardwoods], $plum]),
+    ]);
+
+    $rows = collect((new Maryland(new PoliteClient))->rows())->keyBy('rawName');
+
+    expect($rows->keys()->all())->toBe(['Loblolly Pine (1st Generation)', 'White Pine', 'Chickasaw Plum', 'White Oak', 'Beach Plum']);
+    $pine = $rows['Loblolly Pine (1st Generation)'];
+    expect([$pine->scientificName, $pine->sizeOrAge, $pine->bundleSize, $pine->price, $pine->priceUnit])
+        ->toBe(['Pinus taeda', '1-year seedlings, 6–8"', 50, '1.25', PriceUnit::Each])
+        ->and($rows['White Pine']->price)->toBe('0.90')
+        ->and($rows['White Oak']->bundleSize)->toBe(25)
+        ->and($rows['Chickasaw Plum']->sourceUrl)->toBe('https://nursery.dnr.maryland.gov/category-s/1819.htm');
+});
+
+it('stops reading Maryland when a page\'s names, prices and descriptions don\'t line up', function () {
+    $page = marylandPage([['White Oak', '1.50', 'Quercus alba', '1-year seedlings', 'Sold in bundles of 25.']]);
+    fakeMaryland([str_replace('<em>Quercus alba</em> |', '<em>Quercus alba</em>', $page), $page, $page]);
+
+    (new Maryland(new PoliteClient))->rows();
+})->throws(FetchException::class, 'found 1 names, 1 prices and 0 descriptions');
+
+it('stops reading Maryland when a plant on two pages has two prices', function () {
+    $oak = fn (string $price) => marylandPage([['White Oak', $price, 'Quercus alba', '1-year seedlings', 'Sold in bundles of 25.']]);
+    fakeMaryland([$oak('1.50'), $oak('1.75'), $oak('1.50')]);
+
+    (new Maryland(new PoliteClient))->rows();
+})->throws(FetchException::class, 'White Oak is listed twice with different prices');
 
 it('walks the North Carolina store from category pages to items', function () {
     $base = 'https://store.turbify.net/nc-forestry/';
