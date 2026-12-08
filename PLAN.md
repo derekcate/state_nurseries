@@ -17,7 +17,7 @@ Live address (planned): https://statenurseries.cateenterprises.com
 - **Done: Phase 1 (2026-12-07).** Live at https://statenurseries.cateenterprises.com: the home page, a page for each state and each nursery, loaded from the CSVs by `import:directory` and deployed with `./deploy.sh`.
 - **Phase 2 done and deployed (2026-12-07):** 129 species and 386 aliases (USDA PLANTS names and symbols), plant lists for Kansas, West Texas and Virginia (142 listings, all matched), search at `/search`, and a page per plant at `/plants/<slug>`. The "loblolly pine" search works.
 - **Phase 3 in progress (2026-12-08):** `catalog:fetch` reads store sites and writes the plant-list CSVs. Readers for 13 nurseries (Georgia, Idaho, Illinois, Iowa, Kansas, Minnesota, Montana, North Carolina, Ohio, Oklahoma, Tennessee, West Texas, Virginia): 656 listings, 220 species.
-- **Next:** retry Arkansas and Kentucky, the unmatched-names review, then Phase 4.
+- **Next:** retry Arkansas and Kentucky now and then, then Phase 4.
 
 ## Decisions (2026-12-05)
 
@@ -192,8 +192,8 @@ Get Derek's confirmation before starting each phase.
 - **Hybrid oak** (`Quercus hybrids`) joined the hybrids for Idaho's bur-English and bur-Gambel oaks (2026-12-08).
 - **Not readable:** Maryland, Missouri, Wisconsin, New Hampshire, Arkansas, Kentucky and Florida for now. Reasons are in `config/catalog.php`.
 - **To do:**
-  - Retry Arkansas and Kentucky (their robots.txt answered with server errors).
-  - The `unmatched_names` review page or command. For now `catalog:fetch` and `import:offerings` print the list.
+  - Retry Arkansas and Kentucky (their robots.txt still answered 503 and 502 on 2026-12-08).
+- **Review page** (`/review/unmatched`, laptop only: the route exists only when `APP_ENV` is local or testing, so the live site answers 404). It lists every held catalog name by nursery with the store's Latin name, why it was held, the closest plants and a ready-to-paste `species_aliases.csv` line for each. `import:offerings` rebuilds `unmatched_names` on every run (keeping `first_seen`), so fixed names drop off; a name an alias fixes before the next import shows "matches … now".
 
 **Phase 4: Upkeep**
 - A link checker (scheduled command) that records HTTP status and redirects and flags nurseries whose store URL broke. Several URLs already redirect: buynctrees.com goes to Turbify, the Arkansas store link goes to mip.agri.arkansas.gov, and INForestryX.com goes to a dead site.

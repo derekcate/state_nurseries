@@ -55,6 +55,10 @@ class ImportOfferings extends Command
 
         DB::transaction(function () use ($batches, $matcher, &$unmatched, &$total) {
             $keep = [];
+            // Rebuild the review list, so names fixed since the last import (or
+            // gone from the store) drop off it.
+            $firstSeen = UnmatchedName::all()->mapWithKeys(fn (UnmatchedName $u) => ["$u->nursery_id|$u->raw_name" => $u->first_seen]);
+            UnmatchedName::query()->delete();
             foreach ($batches as ['nursery' => $nursery, 'season' => $season, 'rows' => $rows]) {
                 $keep[] = [$nursery->id, $season];
                 $now = now();
@@ -71,10 +75,12 @@ class ImportOfferings extends Command
                 foreach ($rows as $row) {
                     $result = $matcher->match($row['raw_name'], $row['scientific_name']);
                     if ($result['species_id'] === null) {
-                        UnmatchedName::firstOrCreate(
-                            ['nursery_id' => $nursery->id, 'raw_name' => $row['raw_name']],
-                            ['first_seen' => $now],
-                        );
+                        UnmatchedName::updateOrCreate(['nursery_id' => $nursery->id, 'raw_name' => $row['raw_name']], [
+                            'season' => $season,
+                            'scientific_name' => $row['scientific_name'],
+                            'source_url' => $row['source_url'],
+                            'first_seen' => $firstSeen["{$nursery->id}|{$row['raw_name']}"] ?? $now,
+                        ]);
                         $unmatched[] = "{$nursery->slug}: {$row['raw_name']} ({$result['reason']})";
 
                         continue;
@@ -96,7 +102,6 @@ class ImportOfferings extends Command
                         'imported_at' => $now,
                         'import_run_id' => $run->id,
                     ]);
-                    UnmatchedName::where('nursery_id', $nursery->id)->where('raw_name', $row['raw_name'])->delete();
                     $matched++;
                 }
 

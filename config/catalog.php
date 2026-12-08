@@ -56,10 +56,13 @@ return [
      *   them from their pages. Derek may set them up himself.
      * - Wisconsin (shop.wi.gov): robots.txt disallows every bot.
      * - New Hampshire (buynhseedlings.com): Cloudflare challenges bots.
-     * - Arkansas (mip.agri.arkansas.gov): robots.txt answered 503, which means
-     *   stay out; try again later (its certificate chain is also incomplete).
-     * - Kentucky (secure2.kentucky.gov): robots.txt answered 502 twice, so stay
-     *   out for now. Its store page lists every product on one page.
+     * - Arkansas (mip.agri.arkansas.gov): robots.txt answered 503 on 2026-12-07
+     *   and again on 2026-12-08, which means stay out; try again later. Its
+     *   server also leaves out Sectigo's "OV R36" intermediate certificate,
+     *   which a reader would have to supply (the request then verifies).
+     * - Kentucky (secure2.kentucky.gov): robots.txt answered 502 on 2026-12-07
+     *   and 2026-12-08, so stay out for now. Its store page lists every
+     *   product on one page.
      * - Florida (ffsseedlingsales.fdacs.gov): products and prices load by
      *   script after the page arrives, so there is nothing to read in the
      *   HTML. Mostly pines and wiregrass.

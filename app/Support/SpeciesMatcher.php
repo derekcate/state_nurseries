@@ -97,6 +97,53 @@ class SpeciesMatcher
         return $genusA === $genusB && ($generic($restA) || $generic($restB));
     }
 
+    /**
+     * Species a held name might be, for the review page, most likely first:
+     * the species its Latin name or common name point to (both, when they
+     * disagree; all of them, when ambiguous), then others of the Latin
+     * name's genus, then species sharing the most words with the name.
+     *
+     * @return list<int>
+     */
+    public function suggestions(string $rawName, ?string $scientificHint = null, int $limit = 6): array
+    {
+        $ids = [];
+        if ($scientificHint !== null && $scientificHint !== '') {
+            array_push($ids, ...($this->index[SpeciesName::normalize($scientificHint)] ?? []));
+        }
+        foreach (SpeciesName::candidates($rawName) as $candidate) {
+            if ($found = $this->index[$candidate] ?? []) {
+                array_push($ids, ...$found);
+                break;
+            }
+        }
+        if ($scientificHint !== null && $scientificHint !== '') {
+            // Same genus, closest spelling first ("Abies concolr" => white fir).
+            $hintBinomial = self::binomial($scientificHint);
+            $genus = explode(' ', $hintBinomial)[0];
+            $sameGenus = array_filter($this->binomials, fn (string $b) => str_starts_with($b.' ', "$genus "));
+            uasort($sameGenus, fn (string $a, string $b) => levenshtein($a, $hintBinomial) <=> levenshtein($b, $hintBinomial));
+            array_push($ids, ...array_keys($sameGenus));
+        }
+        if (! $ids) {
+            $words = array_filter(
+                array_unique(explode(' ', SpeciesName::normalize($rawName))),
+                fn (string $word) => strlen($word) >= 3 && ! ctype_digit($word),
+            );
+            $scores = [];
+            foreach ($this->index as $alias => $aliasIds) {
+                $shared = count(array_intersect($words, explode(' ', $alias)));
+                foreach ($shared ? $aliasIds : [] as $id) {
+                    $scores[$id] = max($scores[$id] ?? 0, $shared);
+                }
+            }
+            arsort($scores);
+            $ids = array_keys($scores);
+        }
+
+        return array_slice(array_values(array_unique($ids)), 0, $limit);
+    }
+
     /** The one species a name points to, or null if none or several. */
     private function matchName(string $rawName): ?int
     {

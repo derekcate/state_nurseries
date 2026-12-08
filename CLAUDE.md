@@ -20,6 +20,7 @@ State Nurseries: a public Laravel site indexing US state-run tree nurseries, sea
   - `import:directory`: `data/states.csv`, `data/nurseries.csv`.
   - `import:species`: `data/species.csv`, `data/species_aliases.csv`.
   - `import:offerings`: `data/offerings/<season>/<nursery-slug>.csv`. Rows that match no single species are skipped and listed: add an alias (kind `catalog` for misspellings) and import again.
+- http://localhost:8000/review/unmatched: the held names with suggested alias lines. Laptop only; the live site answers 404.
 - `php artisan catalog:fetch <slug>` or `--all`: read nursery stores and rewrite `data/offerings/<season>/<slug>.csv`.
   - Run it on the laptop only, then `git diff data/`, commit and deploy.
   - It skips nurseries checked in the last 30 days; `--force` reads them anyway.
