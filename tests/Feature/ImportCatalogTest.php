@@ -5,13 +5,20 @@ use App\Models\Offering;
 use App\Models\Species;
 use App\Models\SpeciesAlias;
 use App\Models\UnmatchedName;
+use App\Support\CsvFile;
 
-/** A temp copy of data/offerings/ that a test can change. */
+/** Frozen Phase 2 plant lists (see tests/fixtures/offerings/README.md). */
+function fixtureOfferingsDir(): string
+{
+    return base_path('tests/fixtures/offerings');
+}
+
+/** A temp copy of the fixture plant lists that a test can change. */
 function tempOfferingsDir(): string
 {
     $dir = sys_get_temp_dir().'/sn-offerings-'.uniqid();
     mkdir("$dir/2026-27", 0777, true);
-    foreach (glob(base_path('data/offerings/2026-27/*.csv')) as $file) {
+    foreach (glob(fixtureOfferingsDir().'/2026-27/*.csv') as $file) {
         copy($file, "$dir/2026-27/".basename($file));
     }
 
@@ -25,10 +32,15 @@ beforeEach(function () {
     $this->artisan('import:species')->assertSuccessful();
 });
 
+function speciesInCsv(): int
+{
+    return count(CsvFile::read(base_path('data/species.csv')));
+}
+
 it('imports species with their own names as aliases', function () {
     $pine = Species::where('scientific_name', 'Pinus taeda')->first();
 
-    expect(Species::count())->toBe(129)
+    expect(Species::count())->toBe(speciesInCsv())
         ->and($pine->slug)->toBe('loblolly-pine')
         ->and($pine->usda_symbol)->toBe('PITA')
         ->and($pine->aliases->pluck('name_normalized')->all())->toContain('loblolly pine', 'pinus taeda', 'old field pine');
@@ -44,11 +56,11 @@ it('can run the species import again without duplicating anything', function () 
     $aliases = SpeciesAlias::count();
     $this->artisan('import:species')->assertSuccessful();
 
-    expect(Species::count())->toBe(129)->and(SpeciesAlias::count())->toBe($aliases);
+    expect(Species::count())->toBe(speciesInCsv())->and(SpeciesAlias::count())->toBe($aliases);
 });
 
-it('imports every real catalog row with no unmatched names', function () {
-    $this->artisan('import:offerings')
+it('imports every fixture catalog row with no unmatched names', function () {
+    $this->artisan('import:offerings', ['--dir' => fixtureOfferingsDir()])
         ->expectsOutputToContain('Imported 142 offerings from 3 file(s).')
         ->assertSuccessful();
 
@@ -62,8 +74,8 @@ it('imports every real catalog row with no unmatched names', function () {
 });
 
 it('replaces a season instead of adding to it', function () {
-    $this->artisan('import:offerings')->assertSuccessful();
-    $this->artisan('import:offerings')->assertSuccessful();
+    $this->artisan('import:offerings', ['--dir' => fixtureOfferingsDir()])->assertSuccessful();
+    $this->artisan('import:offerings', ['--dir' => fixtureOfferingsDir()])->assertSuccessful();
 
     expect(Offering::count())->toBe(142);
 });
@@ -83,7 +95,7 @@ it('skips an ambiguous name and lists it for review', function () {
 });
 
 it('removes offerings whose file was deleted', function () {
-    $this->artisan('import:offerings')->assertSuccessful();
+    $this->artisan('import:offerings', ['--dir' => fixtureOfferingsDir()])->assertSuccessful();
 
     $dir = tempOfferingsDir();
     unlink("$dir/2026-27/kansas-forest-service-tree-store.csv");
@@ -116,5 +128,22 @@ it('rejects a bad stock type', function () {
 it('runs all imports in order', function () {
     $this->artisan('import:all')->assertSuccessful();
 
-    expect(Offering::count())->toBe(142);
+    expect(Offering::count())->toBeGreaterThan(0);
+});
+
+it('imports or lists for review every row of the real plant lists', function () {
+    // data/offerings changes with each catalog:fetch, so count from the files.
+    $files = glob(base_path('data/offerings/*/*.csv'));
+    $rows = collect($files)->sum(fn ($file) => count(CsvFile::read($file)));
+
+    $this->artisan('import:offerings')->assertSuccessful();
+
+    $skipped = UnmatchedName::with('nursery')->get()->sum(function ($name) use ($files) {
+        $file = collect($files)->first(fn ($f) => basename($f, '.csv') === $name->nursery->slug);
+
+        return collect(CsvFile::read($file))->where('raw_name', $name->raw_name)->count();
+    });
+
+    expect(ImportRun::count())->toBe(count($files))
+        ->and(Offering::count() + $skipped)->toBe($rows);
 });

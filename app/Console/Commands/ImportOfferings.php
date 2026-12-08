@@ -168,9 +168,9 @@ class ImportOfferings extends Command
             if ($row['checked_on'] !== null && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $row['checked_on'])) {
                 throw new RuntimeException("$where: checked_on must look like 2026-12-07.");
             }
-            $key = implode('|', [$row['raw_name'], $row['stock_type'], $row['size_or_age'] ?? '']);
+            $key = implode('|', [$row['raw_name'], $row['stock_type'], $row['size_or_age'] ?? '', $row['bundle_size'] ?? '']);
             if (isset($keys[$key])) {
-                throw new RuntimeException("$where: same raw_name, stock_type and size_or_age as line {$keys[$key]}.");
+                throw new RuntimeException("$where: same raw_name, stock_type, size_or_age and bundle_size as line {$keys[$key]}.");
             }
             $keys[$key] = $row['_line'];
         }

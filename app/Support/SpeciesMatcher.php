@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Species;
 use App\Models\SpeciesAlias;
 
 /**
@@ -10,11 +11,19 @@ use App\Models\SpeciesAlias;
  * A name that matches more than one species ("red cedar") is never guessed:
  * it's reported as ambiguous and goes to the unmatched list for a person to
  * resolve by adding a more specific alias or a scientific-name hint.
+ *
+ * When the catalog gives a Latin name we don't know, a match on the common
+ * name only counts if it is the same genus and species: otherwise Montana's
+ * "Serviceberry, Amelanchier alnifolia" would land on the eastern
+ * Amelanchier arborea. Such rows are held for review instead.
  */
 class SpeciesMatcher
 {
     /** @var array<string, list<int>> normalized alias => species ids */
     private array $index = [];
+
+    /** @var array<int, string> species id => "genus species", normalized */
+    private array $binomials = [];
 
     public function __construct()
     {
@@ -25,25 +34,34 @@ class SpeciesMatcher
             }
             $this->index[$alias->name_normalized] = $ids;
         }
+        foreach (Species::query()->pluck('scientific_name', 'id') as $id => $name) {
+            $this->binomials[$id] = self::binomial($name);
+        }
     }
 
     /**
      * @return array{species_id: ?int, reason: ?string}
-     *                                                  reason is 'ambiguous' or 'no match' when species_id is null
+     *                                                  reason is 'ambiguous', 'no match' or 'Latin name disagrees' when species_id is null
      */
     public function match(string $rawName, ?string $scientificHint = null): array
     {
         // A scientific name from the catalog is the most reliable clue.
+        $hint = null;
         if ($scientificHint !== null && $scientificHint !== '') {
             $ids = $this->index[SpeciesName::normalize($scientificHint)] ?? [];
             if (count($ids) === 1) {
                 return ['species_id' => $ids[0], 'reason' => null];
             }
+            $hint = self::binomial($scientificHint);
         }
 
         foreach (SpeciesName::candidates($rawName) as $candidate) {
             $ids = $this->index[$candidate] ?? [];
             if (count($ids) === 1) {
+                if ($hint !== null && $this->binomials[$ids[0]] !== $hint) {
+                    return ['species_id' => null, 'reason' => 'Latin name disagrees'];
+                }
+
                 return ['species_id' => $ids[0], 'reason' => null];
             }
             if (count($ids) > 1) {
@@ -52,5 +70,13 @@ class SpeciesMatcher
         }
 
         return ['species_id' => null, 'reason' => 'no match'];
+    }
+
+    /** "Sambucus nigra ssp. canadensis" => "sambucus nigra"; hybrid marks are skipped. */
+    private static function binomial(string $scientificName): string
+    {
+        $words = array_values(array_diff(explode(' ', SpeciesName::normalize($scientificName)), ['x']));
+
+        return implode(' ', array_slice($words, 0, 2));
     }
 }

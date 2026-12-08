@@ -1,8 +1,16 @@
 scientific_name,name,kind
+Abies koreana,Korean balsam,common
+Abies koreana,Korean balsam fir,common
+Acer ginnala,Acer tataricum ssp. ginnala,scientific
 Acer negundo,ash-leaf maple,common
 Acer negundo,box elder,common
 Acer negundo,three-leaf maple,common
 Acer rubrum,Acer rubra,catalog
+Alnus incana ssp. tenuifolia,Alnus tenuifolia,scientific
+Alnus incana ssp. tenuifolia,mountain alder,common
+Amelanchier alnifolia,saskatoon,common
+Amelanchier alnifolia,serviceberry,common
+Amelanchier alnifolia,western serviceberry,common
 Amelanchier arborea,downy serviceberry,common
 Amelanchier arborea,serviceberry,common
 Amelanchier canadensis,shadblow serviceberry,common
@@ -11,9 +19,13 @@ Amorpha fruticosa,desert false indigo,common
 Amorpha fruticosa,false indigo,common
 Amorpha fruticosa,indigobush,common
 Aronia melanocarpa,Photinia melanocarpa,scientific
+Artemisia tridentata,big sage,common
 Betula papyrifera,white birch,common
 Callicarpa americana,beautyberry,common
+Caragana arborescens,caragana,common
+Caragana arborescens,Siberian peatree,common
 Carya illinoinensis,Carya illinoensis,catalog
+Carya tomentosa,Carya alba,scientific
 Castanea dentata × mollissima × crenata,American-Asian chestnut,common
 Castanea dentata × mollissima × crenata,Castanea dentata x mollisima x crenata,catalog
 Castanea dentata × mollissima × crenata,hybrid chestnut,common
@@ -43,6 +55,7 @@ Cotoneaster acutifolius,Cotoneaster acutifolia,catalog
 Diospyros virginiana,persimmon,common
 Fagus grandifolia,beech,common
 Fraxinus albicans,Fraxinus texensis,scientific
+Gaillardia aristata,common gaillardia,common
 Gleditsia triacanthos,honey locust,common
 Gleditsia triacanthos,thornless honeylocust,common
 Gymnocladus dioicus,Kentucky coffee tree,common
@@ -66,6 +79,7 @@ Liriodendron tulipifera,yellow-poplar,common
 Maclura pomifera,hedge apple,common
 Maclura pomifera,horse apple,common
 Maclura pomifera,Osage-orange,common
+Magnolia virginiana,Magnolia virginian,catalog
 Magnolia virginiana,sweetbay,common
 Malus baccata,crab apple,common
 Malus baccata,crabapple,common
@@ -73,12 +87,17 @@ Malus baccata,Siberian crab apple,common
 Malus pumila,common apple,common
 Malus pumila,Malus domestica,scientific
 Malus pumila,paradise apple,common
+Monarda fistulosa,bee balm,common
+Monarda fistulosa,beebalm,common
 Nyssa sylvatica,black gum,common
 Nyssa sylvatica,black tupelo,common
+Philadelphus lewisii,mock orange,common
+Philadelphus lewisii,mockorange,common
 Physocarpus opulifolius,Atlantic ninebark,common
 Physocarpus opulifolius,ninebark,common
 Picea glauca,Black Hills spruce,common
 Picea pungens,Colorado blue spruce,common
+Pinus echinata,Pinus enchinata,catalog
 Pinus edulis,twoneedle pinyon,common
 Pinus eldarica,Afghanistan pine,common
 Pinus eldarica,Eldarica pine,common
@@ -91,11 +110,15 @@ Pinus taeda,old-field pine,common
 Platanus occidentalis,sycamore,common
 Platycladus orientalis,arborvitae,common
 Platycladus orientalis,Thuja orientalis,scientific
+Populus balsamifera ssp. trichocarpa,Populus trichocarpa,scientific
 Populus deltoides,cottonwood,common
+Populus deltoides ssp. monilifera,Populus deltoides var. monilifera,scientific
+Populus deltoides ssp. monilifera,Populus sargentii,scientific
 Populus tremuloides,aspen,common
 Prunus pumila,sandcherry,common
 Prunus pumila,western sand cherry,common
 Pseudotsuga menziesii,Douglas fir,common
+Purshia tridentata,bitterbrush,common
 Quercus buckleyi,Buckley oak,common
 Quercus macrocarpa,Quercus marcocarpa,catalog
 Quercus macrocarpa,Quercus marcrocarpa,catalog
@@ -103,6 +126,7 @@ Quercus marilandica,black jack oak,common
 Quercus montana,Quercus prinus,scientific
 Quercus muehlenbergii,chinquapin oak,common
 Quercus pagoda,Quercus falcata var. pagodifolia,scientific
+Quercus palustris,Querus palustris,catalog
 Quercus shumardii,Shumard's oak,common
 Quercus texana,Quercus nuttallii,scientific
 Quercus texana,Texas red oak,common
@@ -110,11 +134,16 @@ Quercus virginiana,southeastern live oak,common
 Quercus virginiana,southern live oak,common
 Quercus virginiana,Virginia live oak,common
 Rhus aromatica,aromatic sumac,common
+Rhus trilobata,Rhus aromatica var. trilobata,scientific
+Rhus trilobata,skunk sumac,common
 Ribes aureum var. villosum,buffalo currant,common
-Ribes aureum var. villosum,clove currant,common
+Ribes aureum var. villosum,golden currant,common
 Ribes aureum var. villosum,Ribes odoratum,scientific
 Robinia pseudoacacia,falsa acacia,common
 Robinia pseudoacacia,robinia,common
+Salix boothii,Booth willow,common
+Salix exigua,coyote willow,common
+Salix exigua,sandbar willow,common
 Salix interior,Salix exigua ssp. interior,scientific
 Sambucus nigra ssp. canadensis,American black elderberry,common
 Sambucus nigra ssp. canadensis,American elder,common
@@ -123,6 +152,11 @@ Sambucus nigra ssp. canadensis,elderberry,common
 Sambucus nigra ssp. canadensis,Sambucus canadensis,scientific
 Sapindus saponaria var. drummondii,soapberry,common
 Shepherdia argentea,buffaloberry,common
+Sorghastrum nutans,Indian grass,common
+Spiraea betulifolia,birchleaf spiraea,common
+Spiraea betulifolia,birchleaf spirea,common
+Spiraea splendens,mountain spiraea,common
+Spiraea splendens,mountain spirea,common
 Taxodium distichum,bald cypress,common
 Thuja occidentalis,arborvitae,common
 Thuja occidentalis,eastern arborvitae,common
@@ -133,3 +167,6 @@ Thuja plicata,red cedar,common
 Thuja plicata,western red cedar,common
 Tilia americana,American linden,common
 Tilia americana,basswood,common
+Viburnum recognitum,arrowwood,common
+Viburnum recognitum,arrowwood viburnum,common
+Viburnum recognitum,northern arrowwood,common

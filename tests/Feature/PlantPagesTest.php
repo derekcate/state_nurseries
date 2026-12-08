@@ -4,7 +4,10 @@ use App\Models\Offering;
 
 beforeEach(function () {
     $this->travelTo('2026-12-07 12:00:00');
-    $this->artisan('import:all')->assertSuccessful();
+    // The frozen Phase 2 plant lists, so pages don't change with each catalog:fetch.
+    $this->artisan('import:directory')->assertSuccessful();
+    $this->artisan('import:species')->assertSuccessful();
+    $this->artisan('import:offerings', ['--dir' => base_path('tests/fixtures/offerings')])->assertSuccessful();
 });
 
 it('finds loblolly pine by common name', function () {

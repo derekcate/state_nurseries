@@ -1,0 +1,178 @@
+<?php
+
+use App\Catalog\Nurseries\Montana;
+use App\Catalog\Nurseries\NorthCarolina;
+use App\Catalog\PoliteClient;
+use App\Models\Offering;
+use App\Support\CsvFile;
+use App\Support\SpeciesMatcher;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
+
+beforeEach(function () {
+    $this->travelTo('2026-12-07 12:00:00');
+    $this->artisan('import:species')->assertSuccessful();
+    $this->dir = sys_get_temp_dir().'/sn-fetch-'.uniqid();
+    Http::preventStrayRequests();
+    Sleep::fake();
+});
+
+const KS = 'https://kansas-forest-service-3749.myshopify.com';
+
+function shopifyProduct(string $title, string $body, bool $available = true, string $type = 'Tree'): array
+{
+    return [
+        'title' => $title, 'handle' => str($title)->slug()->value(), 'product_type' => $type, 'body_html' => $body,
+        'variants' => [['title' => 'Default Title', 'price' => '41.00', 'available' => $available]],
+    ];
+}
+
+function fetchKansas(array $products, array $options = []): object
+{
+    Http::fake([
+        KS.'/robots.txt' => Http::response("User-agent: *\nDisallow: /cart\n"),
+        KS.'/products.json*' => Http::response(['products' => $products]),
+    ]);
+
+    return test()->artisan('catalog:fetch', ['nursery' => ['kansas-forest-service-tree-store'], '--dir' => test()->dir] + $options);
+}
+
+function kansasCsv(): array
+{
+    return CsvFile::read(test()->dir.'/2026-27/kansas-forest-service-tree-store.csv');
+}
+
+it('reads a store and writes its plant list', function () {
+    fetchKansas([
+        shopifyProduct('Bur Oak', '<p>25 plants per unit Bur oak, Quercus macrocarpa, or mossycup oak</p>'),
+        shopifyProduct('Plum Thicket Bundle', '<p>A bundle</p>'),
+        shopifyProduct('Mystery Shrub', '<p>25 plants per unit</p>', available: false),
+    ])->expectsOutputToContain('Wrote 2 rows')
+        ->expectsOutputToContain('Mystery Shrub (no match)')
+        ->assertSuccessful();
+
+    $rows = kansasCsv();
+    expect($rows)->toHaveCount(2)
+        ->and($rows[0])->toMatchArray([
+            'raw_name' => 'Bur Oak', 'scientific_name' => 'Quercus macrocarpa', 'stock_type' => 'bareroot',
+            'bundle_size' => '25', 'price' => '41.00', 'price_unit' => 'bundle', 'in_stock' => '1',
+            'source_url' => KS.'/products/bur-oak', 'checked_on' => '2026-12-07',
+        ])
+        ->and($rows[1]['in_stock'])->toBe('0');
+
+    Http::assertSent(fn (Request $r) => $r->hasHeader('User-Agent', config('catalog.user_agent')));
+    Sleep::assertSleptTimes(1); // robots.txt, then a pause, then products.json
+});
+
+it('records availability as unknown when the whole store is unavailable', function () {
+    fetchKansas([shopifyProduct('Bur Oak', '<p>Quercus macrocarpa, or</p>', available: false)])
+        ->expectsOutputToContain('sale is probably not open yet')
+        ->assertSuccessful();
+
+    expect(kansasCsv()[0]['in_stock'])->toBeNull();
+});
+
+it('stays out when robots.txt disallows the store', function () {
+    Http::fake([KS.'/robots.txt' => Http::response("User-agent: *\nDisallow: /\n")]);
+
+    $this->artisan('catalog:fetch', ['nursery' => ['kansas-forest-service-tree-store'], '--dir' => $this->dir])
+        ->expectsOutputToContain("robots.txt doesn't allow reading /products.json")
+        ->assertFailed();
+
+    Http::assertSentCount(1);
+    expect(is_file($this->dir.'/2026-27/kansas-forest-service-tree-store.csv'))->toBeFalse();
+});
+
+it('stays out when robots.txt can\'t be read', function () {
+    Http::fake([KS.'/robots.txt' => Http::response('down', 503)]);
+
+    $this->artisan('catalog:fetch', ['nursery' => ['kansas-forest-service-tree-store'], '--dir' => $this->dir])->assertFailed();
+
+    Http::assertSentCount(1);
+});
+
+it('skips a nursery checked in the last 30 days unless forced', function () {
+    fetchKansas([shopifyProduct('Bur Oak', '<p>Quercus macrocarpa, or</p>')])->assertSuccessful();
+    $this->travelTo('2027-01-05 12:00:00');
+
+    $this->artisan('catalog:fetch', ['nursery' => ['kansas-forest-service-tree-store'], '--dir' => $this->dir])
+        ->expectsOutputToContain('Checked on 2026-12-07; next check from 2027-01-06. Skipped')
+        ->assertSuccessful();
+    Http::assertSentCount(2);
+
+    $this->artisan('catalog:fetch', ['nursery' => ['kansas-forest-service-tree-store'], '--dir' => $this->dir, '--force' => true])
+        ->assertSuccessful();
+    expect(kansasCsv()[0]['checked_on'])->toBe('2027-01-05');
+});
+
+it('keeps the old file when the store lists nothing', function () {
+    Http::fake([
+        KS.'/robots.txt' => Http::response(''),
+        KS.'/products.json*' => Http::sequence()
+            ->push(['products' => [shopifyProduct('Bur Oak', '<p>Quercus macrocarpa, or</p>')]])
+            ->push(['products' => []]),
+    ]);
+    $args = ['nursery' => ['kansas-forest-service-tree-store'], '--dir' => $this->dir, '--force' => true];
+
+    $this->artisan('catalog:fetch', $args)->assertSuccessful();
+    $this->artisan('catalog:fetch', $args)->expectsOutputToContain('lists no plants right now')->assertSuccessful();
+
+    expect(kansasCsv())->toHaveCount(1);
+});
+
+it('reads Montana options as sizes, bundles and seed sources', function () {
+    Http::fake(['*' => Http::response(['products' => [[
+        'title' => 'Bebb Willow', 'handle' => 'bebb-willow', 'product_type' => 'Shrub',
+        'body_html' => '<style>a { color: red }</style><p>*ORDERING QUANTITIES* ----------- Salix bebbiana</p>',
+        'variants' => [
+            ['title' => '10ci, QTY 24, Montana', 'price' => '51.60', 'available' => true],
+            ['title' => '175ci, QTY 9, Montana', 'price' => '139.50', 'available' => false],
+        ],
+    ]]])]);
+
+    $rows = (new Montana(new PoliteClient))->rows();
+
+    expect($rows)->toHaveCount(2)
+        ->and($rows[0]->scientificName)->toBe('Salix bebbiana')
+        ->and($rows[0]->sizeOrAge)->toBe('10 cu in, source: Montana')
+        ->and($rows[0]->bundleSize)->toBe(24)
+        ->and($rows[1]->bundleSize)->toBe(9);
+});
+
+it('walks the North Carolina store from category pages to items', function () {
+    $base = 'https://store.turbify.net/nc-forestry/';
+    $item = fn (string $code, string $name, string $price, string $body) => "<html><head><title>$name</title></head><body>Home &gt; Hardwoods &gt; $name
+        <form action=\"https://order.store.turbify.net/nc-forestry/cgi-bin/wg-order?nc-forestry+$code\">Item# 1 \$$price $body</form></body></html>";
+    Http::fake([
+        'https://store.turbify.net/robots.txt' => Http::response("User-agent: *\nDisallow: /cgi-bin/\n"),
+        $base.'index.html' => Http::response('<a href="hardwoods.html">Hardwoods</a><a href="info.html">Info</a>'),
+        $base.'hardwoods.html' => Http::response('<a href="whoak.html">White Oak</a><a href="whoak2.html">White Oak</a><a href="pioak.html">Pin Oak</a>'),
+        $base.'whoak.html' => Http::response($item('whoak', 'White Oak, Coastal', '25.00', 'Price is for 10 seedlings. White oak ( Quercus alba )')),
+        $base.'whoak2.html' => Http::response($item('whoak2', 'White Oak, Coastal', '60.00', 'Price listed is for 100 seedlings. ( Quercus alba )')),
+        $base.'pioak.html' => Http::response($item('pioak', 'Pin Oak - Sold Out', '25.00', 'This item is currently out of stock!')),
+    ]);
+
+    $rows = collect((new NorthCarolina(new PoliteClient))->rows())->keyBy(fn ($r) => $r->rawName.'|'.$r->bundleSize);
+
+    expect($rows->keys()->sort()->values()->all())->toBe(['Pin Oak|', 'White Oak, Coastal|10', 'White Oak, Coastal|100'])
+        ->and($rows['Pin Oak|']->inStock)->toBeFalse()
+        ->and($rows['White Oak, Coastal|100']->price)->toBe('60.00')
+        ->and($rows['White Oak, Coastal|10']->scientificName)->toBe('Quercus alba')
+        ->and($rows['White Oak, Coastal|10']->sizeOrAge)->toBeNull();
+    Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'info.html'));
+});
+
+it('holds a row whose Latin name disagrees with its common name', function () {
+    $matcher = new SpeciesMatcher;
+
+    expect($matcher->match('Bur Oak', 'Quercus fictitia')['reason'])->toBe('Latin name disagrees')
+        ->and($matcher->match('Elderberry', 'Sambucus nigra')['species_id'])->not->toBeNull()
+        ->and($matcher->match('Fraser Fir Premium Family Plug + 2 Year - Qty of 10')['species_id'])->not->toBeNull();
+});
+
+it('labels prices per seedling sold in lots', function () {
+    $offering = new Offering(['price' => '2.10', 'price_unit' => 'each', 'bundle_size' => 25]);
+
+    expect($offering->priceLabel())->toBe('$2.10 each, in lots of 25');
+});

@@ -55,6 +55,16 @@ class SpeciesName
             $out[] = self::withoutNoise($normalized);
         }
 
+        // Last resort: drop trailing words, down to two ("fraser fir premium
+        // family plug 2 year" -> ... -> "fraser fir"; "yellow poplar piedmont"
+        // -> "yellow poplar"). Tried after every full-name variant above.
+        foreach (array_unique(array_filter($out)) as $candidate) {
+            $words = explode(' ', $candidate);
+            for ($n = count($words) - 1; $n >= 2; $n--) {
+                $out[] = implode(' ', array_slice($words, 0, $n));
+            }
+        }
+
         return array_values(array_unique(array_filter($out)));
     }
 

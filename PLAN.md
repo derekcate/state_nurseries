@@ -16,7 +16,8 @@ Live address (planned): https://statenurseries.cateenterprises.com
 - **Done:** Plan review (2026-12-05). Decisions are recorded in the next section.
 - **Done: Phase 1 (2026-12-07).** Live at https://statenurseries.cateenterprises.com: the home page, a page for each state and each nursery, loaded from the CSVs by `import:directory` and deployed with `./deploy.sh`.
 - **Phase 2 done and deployed (2026-12-07):** 129 species and 386 aliases (USDA PLANTS names and symbols), plant lists for Kansas, West Texas and Virginia (142 listings, all matched), search at `/search`, and a page per plant at `/plants/<slug>`. The "loblolly pine" search works.
-- **Next:** Phase 3 (importers). Derek decides first whether the site's own importer may read the Maryland and Missouri catalogs.
+- **Phase 3 in progress (2026-12-07):** `catalog:fetch` reads store sites and writes the plant-list CSVs. Readers for 7 nurseries (Iowa, Kansas, Montana, North Carolina, Tennessee, West Texas, Virginia): 371 listings, 171 species.
+- **Next:** more readers (Oklahoma, then the custom sites), then Phase 4.
 
 ## Decisions (2026-12-05)
 
@@ -164,9 +165,33 @@ Get Derek's confirmation before starting each phase.
 - `import:species`, `import:offerings` and `import:all` (which `deploy.sh` runs). Unmatched or ambiguous catalog names are skipped and listed; fix them with an alias.
 - Search (`/search?q=`): any word in any alias starting with the term; species with listings first. Plant pages at `/plants/<slug>`. Nursery pages list their plants. Every result says how many nurseries have plant lists so far.
 
-**Phase 3: Importers**
-- Write the Shopify importer first (Kansas, West Texas), then WooCommerce, then HTML parsers for the large stores.
-- A password-protected admin page (or an artisan command) to resolve `unmatched_name` entries. Resolutions are written back to `data/species_aliases.csv` so git stays the source of truth.
+**Phase 3: Importers (in progress)**
+- `php artisan catalog:fetch` runs on the laptop, never the server. It reads a store and rewrites `data/offerings/<season>/<slug>.csv`. Review with `git diff data/`, commit, deploy. Git stays the source of truth.
+- **Politeness:** all requests go through `App\Catalog\PoliteClient`.
+  - Each request uses the StateNurseriesBot User-Agent and checks robots.txt first (RFC 9309 rules, wildcards included). A robots.txt that answers 5xx means stay out.
+  - There's a 1.5 s pause between requests to the same site, or the site's Crawl-delay if longer, and no retries.
+  - **Monthly:** a nursery checked within 30 days is skipped (`--force` overrides). The record is the newest `checked_on` in its CSV.
+  - `--cached` reuses pages from the last day while a reader is being written.
+- **Readers** live in `app/Catalog/Nurseries/` and are listed in `config/catalog.php`:
+  - Shopify `products.json`: Kansas, West Texas, Montana.
+  - WooCommerce Store API: Virginia, Tennessee.
+  - HTML: Iowa (Shift4Shop, one request per product), North Carolina (Turbify, walks category pages to items).
+  - The readers reproduce the Phase 2 hand-built files exactly.
+- **Rules learned:**
+  - A store marking everything unavailable is between sales, so availability is left blank rather than "sold out".
+  - The same plant in two pack sizes is two listings, so `bundle_size` is part of the offering key (migration `add_bundle_size_to_offerings_natural_key`).
+  - When the catalog gives a Latin name we don't know, a common-name match counts only if it is the same genus and species. Otherwise the row is held as "Latin name disagrees". This caught Montana's western serviceberry, golden currant and sandbar willow, which would otherwise have landed on eastern relatives.
+  - Name matching finally tries dropping trailing words ("Fraser Fir Premium Family Plug + 2 Year" becomes "Fraser fir").
+- Shopify throttles HTTP/1.1 bots (429), so the client uses HTTP/2.
+- North Carolina's store link now points at store.turbify.net/nc-forestry/: buynctrees.com's own https certificate is for another domain.
+- Tests use frozen Phase 2 plant lists in `tests/fixtures/offerings/`, so a monthly fetch doesn't break `deploy.sh`. One test checks that every row of the real files is imported or listed for review.
+- **Still unmatched (by choice):** hybrid poplar and willow (Iowa), Prairie Sky poplar (Montana). These are hybrids without a single species, so they're left for Derek to decide.
+- **Not readable:** Maryland, Missouri, Wisconsin, New Hampshire, Arkansas for now. Reasons are in `config/catalog.php`.
+- **To do:**
+  - Oklahoma (WooCommerce shop pages).
+  - Florida, Georgia, Idaho, Illinois, Kentucky, Minnesota and Ohio (custom sites, one reader each).
+  - Retry Arkansas.
+  - The `unmatched_names` review page or command. For now `catalog:fetch` and `import:offerings` print the list.
 
 **Phase 4: Upkeep**
 - A link checker (scheduled command) that records HTTP status and redirects and flags nurseries whose store URL broke. Several URLs already redirect: buynctrees.com goes to Turbify, the Arkansas store link goes to mip.agri.arkansas.gov, and INForestryX.com goes to a dead site.

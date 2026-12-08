@@ -46,6 +46,7 @@ class Offering extends Model
         $price = '$'.number_format((float) $this->price, 2);
 
         return match (true) {
+            $this->price_unit === PriceUnit::Each && $this->bundle_size > 1 => "$price each, in lots of {$this->bundle_size}",
             $this->price_unit === PriceUnit::Each => "$price each",
             $this->price_unit === PriceUnit::Bundle && $this->bundle_size !== null => "$price for {$this->bundle_size}",
             $this->price_unit === PriceUnit::Bundle => "$price per bundle",
