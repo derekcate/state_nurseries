@@ -2,7 +2,9 @@
 
 use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
+use App\Catalog\Nurseries\WestTexas;
 use App\Catalog\PoliteClient;
+use App\Enums\PriceUnit;
 use App\Models\Offering;
 use App\Support\CsvFile;
 use App\Support\SpeciesMatcher;
@@ -138,6 +140,27 @@ it('reads Montana options as sizes, bundles and seed sources', function () {
         ->and($rows[0]->sizeOrAge)->toBe('10 cu in, source: Montana')
         ->and($rows[0]->bundleSize)->toBe(24)
         ->and($rows[1]->bundleSize)->toBe(9);
+});
+
+it('reads West Texas quantities from the product pages', function () {
+    $base = 'https://westtexasnursery.com';
+    Http::fake([
+        $base.'/robots.txt' => Http::response(''),
+        $base.'/products.json*' => Http::response(['products' => [
+            shopifyProduct('Catalpa - Container', '<p>Catalpa speciosa, or</p>'),
+            shopifyProduct('Live Oak - D40', '<p>Quercus virginiana, or</p>'),
+        ]]),
+        $base.'/products/catalpa-container' => Http::response('<p class="product__text">(for 25 seedlings)</p>'),
+        $base.'/products/live-oak-d40' => Http::response('<p>No quantity here</p>'),
+    ]);
+
+    $rows = collect((new WestTexas(new PoliteClient))->rows())->keyBy('rawName');
+
+    expect($rows['Catalpa - Container']->bundleSize)->toBe(25)
+        ->and($rows['Catalpa - Container']->priceUnit)->toBe(PriceUnit::Bundle)
+        ->and($rows['Live Oak - D40']->bundleSize)->toBeNull()
+        ->and($rows['Live Oak - D40']->priceUnit)->toBeNull()
+        ->and($rows['Live Oak - D40']->sizeOrAge)->toBe('D40');
 });
 
 it('walks the North Carolina store from category pages to items', function () {
