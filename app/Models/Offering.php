@@ -20,7 +20,7 @@ class Offering extends Model
         return [
             'stock_type' => StockType::class,
             'price_unit' => PriceUnit::class,
-            'price' => 'decimal:2',
+            'price' => 'decimal:3',
             'in_stock' => 'boolean',
             'checked_on' => 'date',
             'imported_at' => 'datetime',
@@ -43,7 +43,9 @@ class Offering extends Model
         if ($this->price === null) {
             return null;
         }
-        $price = '$'.number_format((float) $this->price, 2);
+        // Two decimals, or three when there is a third ("$0.078 each").
+        $value = (float) $this->price;
+        $price = '$'.number_format($value, round($value * 100, 6) == floor(round($value * 100, 6)) ? 2 : 3);
 
         return match (true) {
             $this->price_unit === PriceUnit::Each && $this->bundle_size > 1 => "$price each, in lots of {$this->bundle_size}",

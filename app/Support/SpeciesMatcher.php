@@ -12,8 +12,9 @@ use App\Models\SpeciesAlias;
  * it's reported as ambiguous and goes to the unmatched list for a person to
  * resolve by adding a more specific alias or a scientific-name hint.
  *
- * When the catalog gives a Latin name we don't know, a match on the common
- * name only counts if it is the same genus and species: otherwise Montana's
+ * A catalog's Latin name and its common name must agree on genus and
+ * species. When the Latin name is unknown, a match on the common name only
+ * counts if it is the same genus and species: otherwise Montana's
  * "Serviceberry, Amelanchier alnifolia" would land on the eastern
  * Amelanchier arborea. Such rows are held for review instead.
  */
@@ -50,6 +51,14 @@ class SpeciesMatcher
         if ($scientificHint !== null && $scientificHint !== '') {
             $ids = $this->index[SpeciesName::normalize($scientificHint)] ?? [];
             if (count($ids) === 1) {
+                // ...unless the name clearly means a different species: the
+                // store's Latin name is then probably wrong (Oklahoma once
+                // listed chinkapin oak as Quercus lyrata, overcup oak).
+                $byName = $this->matchName($rawName);
+                if ($byName !== null && ! self::agree($this->binomials[$byName], $this->binomials[$ids[0]])) {
+                    return ['species_id' => null, 'reason' => 'Latin name disagrees'];
+                }
+
                 return ['species_id' => $ids[0], 'reason' => null];
             }
             $hint = self::binomial($scientificHint);
@@ -58,7 +67,7 @@ class SpeciesMatcher
         foreach (SpeciesName::candidates($rawName) as $candidate) {
             $ids = $this->index[$candidate] ?? [];
             if (count($ids) === 1) {
-                if ($hint !== null && $this->binomials[$ids[0]] !== $hint) {
+                if ($hint !== null && ! self::agree($this->binomials[$ids[0]], $hint)) {
                     return ['species_id' => null, 'reason' => 'Latin name disagrees'];
                 }
 
@@ -70,6 +79,35 @@ class SpeciesMatcher
         }
 
         return ['species_id' => null, 'reason' => 'no match'];
+    }
+
+    /**
+     * Same genus and species. A genus-level entry ("malus species",
+     * "populus hybrids") agrees with any species of its genus.
+     */
+    private static function agree(string $a, string $b): bool
+    {
+        if ($a === $b) {
+            return true;
+        }
+        [$genusA, $restA] = explode(' ', $a.' ', 2);
+        [$genusB, $restB] = explode(' ', $b.' ', 2);
+        $generic = fn (string $rest) => in_array(trim($rest), ['species', 'hybrids'], true);
+
+        return $genusA === $genusB && ($generic($restA) || $generic($restB));
+    }
+
+    /** The one species a name points to, or null if none or several. */
+    private function matchName(string $rawName): ?int
+    {
+        foreach (SpeciesName::candidates($rawName) as $candidate) {
+            $ids = $this->index[$candidate] ?? [];
+            if ($ids) {
+                return count($ids) === 1 ? $ids[0] : null;
+            }
+        }
+
+        return null;
     }
 
     /** "Sambucus nigra ssp. canadensis" => "sambucus nigra"; hybrid marks are skipped. */

@@ -153,7 +153,7 @@ class ImportOfferings extends Command
             if ($row['price_unit'] !== null && PriceUnit::tryFrom($row['price_unit']) === null) {
                 throw new RuntimeException("$where: price_unit '{$row['price_unit']}' must be each, bundle or empty.");
             }
-            if ($row['price'] !== null && ! preg_match('/^\d+(\.\d{1,2})?$/', $row['price'])) {
+            if ($row['price'] !== null && ! preg_match('/^\d+(\.\d{1,3})?$/', $row['price'])) {
                 throw new RuntimeException("$where: price '{$row['price']}' must be a number like 41.00.");
             }
             if ($row['bundle_size'] !== null && ! ctype_digit($row['bundle_size'])) {

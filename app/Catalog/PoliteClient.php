@@ -101,7 +101,11 @@ class PoliteClient
 
     private function send(string $host, string $url, ?float $crawlDelay): Response
     {
-        $delayMs = max(config('catalog.delay_ms'), (int) (($crawlDelay ?? 0) * 1000));
+        $delayMs = max(
+            config('catalog.delay_ms'),
+            config('catalog.host_delay_ms')[$host] ?? 0,  // host names contain dots, so not config("...$host")
+            (int) (($crawlDelay ?? 0) * 1000),
+        );
         if (isset($this->lastRequest[$host])) {
             $waitMs = (int) ceil($delayMs - (microtime(true) - $this->lastRequest[$host]) * 1000);
             if ($waitMs > 0) {

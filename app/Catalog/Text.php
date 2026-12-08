@@ -14,10 +14,13 @@ class Text
         return trim(preg_replace('/\s+/u', ' ', str_replace("\u{a0}", ' ', $text)));
     }
 
-    /** "12.5" or "1250" cents => "12.50". */
+    /** "12.5" or "1250" cents => "12.50"; keeps a third decimal if there is one ("0.078"). */
     public static function money(string|int|float $amount, int $minorUnits = 0): string
     {
-        return number_format((float) $amount / (10 ** $minorUnits), 2, '.', '');
+        $value = round((float) $amount / (10 ** $minorUnits), 3);
+        $cents = round($value * 100, 6);
+
+        return number_format($value, $cents == floor($cents) ? 2 : 3, '.', '');
     }
 
     /**

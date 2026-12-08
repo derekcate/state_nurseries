@@ -153,8 +153,11 @@ class FetchCatalog extends Command
             }
             $seen[$row->key()] = true;
         }
-        usort($rows, fn ($a, $b) => [mb_strtolower($a->rawName), $a->stockType->value, $a->sizeOrAge ?? '', $a->bundleSize ?? 0]
-            <=> [mb_strtolower($b->rawName), $b->stockType->value, $b->sizeOrAge ?? '', $b->bundleSize ?? 0]);
+        // Natural order, so price tiers read "10 or more, 50 or more, 250 or more".
+        usort($rows, fn ($a, $b) => strnatcasecmp($a->rawName, $b->rawName)
+            ?: strcmp($a->stockType->value, $b->stockType->value)
+            ?: strnatcasecmp(str_replace(',', '', $a->sizeOrAge ?? ''), str_replace(',', '', $b->sizeOrAge ?? ''))
+            ?: ($a->bundleSize ?? 0) <=> ($b->bundleSize ?? 0));
 
         return $rows;
     }

@@ -1,0 +1,44 @@
+raw_name,scientific_name,stock_type,size_or_age,bundle_size,price,price_unit,in_stock,source_url,checked_on
+Arborvitae,Thuja orientalis,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/arborvitae/,2026-12-07
+"Catalpa, Southern- containers",Catalpa bignonioides,container,,25,5.00,each,0,https://ag.ok.gov/product/southern-catalpa-hardwood-containers/,2026-12-07
+"Cypress, Arizona -Evergreen Containers",Cupressus arizonica,container,,50,2.00,each,1,https://ag.ok.gov/product/cypress-arizona-containerized/,2026-12-07
+"Cypress, Bald",Taxodium distichum,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/baldcypress/,2026-12-07
+"Dogwood, Roughleaf",Cornus drummondii,bareroot,,50,1.00,each,0,https://ag.ok.gov/product/dogwood-roughleaf/,2026-12-07
+"Elm, Winged- containers",Ulmus alata,container,,25,5.00,each,1,https://ag.ok.gov/product/elm-winged-containers/,2026-12-07
+Hackberry,Celtis occidentalis,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/hackberry/,2026-12-07
+"Locust, Black",Robinia pseudoacacia,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/locust-black/,2026-12-07
+"Maple, Silver",Acer saccharinum,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/silver-maple/,2026-12-07
+"Mulberry, Red",Morus rubra,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/mulberry-red/,2026-12-07
+"Oak, Blackjack",Quercus marilandica,bareroot,,50,1.00,each,0,https://ag.ok.gov/product/oak-blackjack/,2026-12-07
+"Oak, Bur",Quercus macrocarpa,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/oak-bur/,2026-12-07
+"Oak, Bur hardwood containers",Quercus macrocarpa,container,,25,5.00,each,0,https://ag.ok.gov/product/bur-oak-hardwood-super-cells/,2026-12-07
+"Oak, Chinkapin",Quercus muehlenbergii,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/oak-chinkapin/,2026-12-07
+"Oak, Chinkapin hardwood containers",Quercus muehlenbergii,container,,,5.00,each,1,https://ag.ok.gov/product/chinkapin-oak-hardwood-super-cells/,2026-12-07
+"Oak, Overcup",Quercus lyrata,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/overcup-oak/,2026-12-07
+"Oak, Pin",Quercus palustris,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/oak-pin/,2026-12-07
+"Oak, Pin hardwood containers",Quercus palustris,container,,25,5.00,each,0,https://ag.ok.gov/product/oak-pin-hardwood-containers-copy/,2026-12-07
+"Oak, Post",Quercus stellata,bareroot,,50,1.00,each,0,https://ag.ok.gov/product/oak-post/,2026-12-07
+"Oak, sawtooth",Quercus acutissima,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/oak-sawtooth/,2026-12-07
+"Oak, shumard",Quercus shumardii,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/oak-shumard/,2026-12-07
+"Oak, shumard hardwood containers",Quercus shumardii,container,,25,5.00,each,1,https://ag.ok.gov/product/oak-shumard-hardwood-super-cells/,2026-12-07
+"Oak, white",Quercus alba,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/oak-white/,2026-12-07
+"Oak, white- hardwood containers",Quercus alba,container,,25,5.00,each,0,https://ag.ok.gov/product/oak-white-hardwood-containers/,2026-12-07
+"Pecan, native",Carya illinoensis,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/pecan-native/,2026-12-07
+Persimmon,Diospyros virginiana,bareroot,,50,1.00,each,0,https://ag.ok.gov/product/persimmon/,2026-12-07
+Persimmon hardwood containers,Diopyros virginiana,container,,25,5.00,each,0,https://ag.ok.gov/product/persimmon-hardwood-super-cells/,2026-12-07
+"Pine, Loblolly",Pinus taeda,bareroot,,50,1.00,each,0,https://ag.ok.gov/product/pine-loblolly/,2026-12-07
+"Pine, Loblolly Evergreen Containers",Pinus taeda,container,,50,2.00,each,1,https://ag.ok.gov/product/pine-loblolly-containerized/,2026-12-07
+"Pine, mondel- Evergreen Containers",Pinus eldarica,container,,50,2.00,each,1,https://ag.ok.gov/product/pine-mondel-containerized/,2026-12-07
+"Pine, Pinyon Evergreen Containers",Pinus edulis,container,,50,2.00,each,0,https://ag.ok.gov/product/pine-pinyon-evergreen-containers/,2026-12-07
+"Pine, ponderosa",Pinus ponderosa,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/pine-ponderosa/,2026-12-07
+"Pine, Ponderosa Evergreen Containers",Pinus ponderosa,container,,50,2.00,each,0,https://ag.ok.gov/product/pine-ponderosa-containerized/,2026-12-07
+"Pine, Scotch Evergreen Containers",Pinus sylvestris,container,,50,2.00,each,0,https://ag.ok.gov/product/pine-scotch-containerized/,2026-12-07
+"Pine, Shortleaf",Pinus echinata,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/pine-shortleaf/,2026-12-07
+"Pine, Shortleaf Evergreen Containers",Pinus echinata,container,,50,2.00,each,1,https://ag.ok.gov/product/pine-shortleaf-containerized/,2026-12-07
+"Pine, Virginia",Pinus virginiana,bareroot,,50,1.00,each,0,https://ag.ok.gov/product/pine-virginia/,2026-12-07
+"Pine, Virginia Evergreen Containers",Pinus virginiana,container,,50,2.00,each,0,https://ag.ok.gov/product/pine-virginia-containerized/,2026-12-07
+"Redbud, Eastern",Cercis canadensis,bareroot,,50,1.00,each,0,https://ag.ok.gov/product/redbud-eastern/,2026-12-07
+Sweetgum hardwood containers,Liquidamber styraciflua,container,,25,5.00,each,0,https://ag.ok.gov/product/sweetgum-hardwood-containers/,2026-12-07
+Sycamore,Platanus occidentalis,bareroot,,50,1.00,each,1,https://ag.ok.gov/product/sycamore/,2026-12-07
+Vitex hardwood containers,Vitex agnus-castus,container,,25,5.00,each,0,https://ag.ok.gov/product/vitex-hardwood-super-cells/,2026-12-07
+"Walnut, Black",Juglans nigra,bareroot,,50,1.00,each,0,https://ag.ok.gov/product/walnut-black/,2026-12-07

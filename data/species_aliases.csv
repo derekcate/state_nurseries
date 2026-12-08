@@ -52,6 +52,7 @@ Cornus sericea,red-osier dogwood,common
 Corylus americana,American filbert,common
 Corylus americana,hazelnut,common
 Cotoneaster acutifolius,Cotoneaster acutifolia,catalog
+Diospyros virginiana,Diopyros virginiana,catalog
 Diospyros virginiana,persimmon,common
 Fagus grandifolia,beech,common
 Fraxinus albicans,Fraxinus texensis,scientific
@@ -65,12 +66,14 @@ Hamamelis vernalis,vernal witchhazel,common
 Hamamelis virginiana,American witchhazel,common
 Hamamelis virginiana,witch-hazel,common
 Hamamelis virginiana,witchhazel,common
+Hesperocyparis arizonica,Cupressus arizonica,scientific
 Juglans cinerea,white walnut,common
 Juniperus scopulorum,Juniperus scopulorm,catalog
 Juniperus virginiana,eastern red cedar,common
 Juniperus virginiana,red cedar,common
 Juniperus virginiana,redcedar,common
 Lindera benzoin,spicebush,common
+Liquidambar styraciflua,Liquidamber styraciflua,catalog
 Liquidambar styraciflua,sweet gum,common
 Liriodendron tulipifera,tulip poplar,common
 Liriodendron tulipifera,tulip tree,common
@@ -81,12 +84,11 @@ Maclura pomifera,horse apple,common
 Maclura pomifera,Osage-orange,common
 Magnolia virginiana,Magnolia virginian,catalog
 Magnolia virginiana,sweetbay,common
-Malus baccata,crab apple,common
-Malus baccata,crabapple,common
 Malus baccata,Siberian crab apple,common
 Malus pumila,common apple,common
 Malus pumila,Malus domestica,scientific
 Malus pumila,paradise apple,common
+Malus species,crab apple,common
 Monarda fistulosa,bee balm,common
 Monarda fistulosa,beebalm,common
 Nyssa sylvatica,black gum,common
@@ -171,3 +173,5 @@ Tilia americana,basswood,common
 Viburnum recognitum,arrowwood,common
 Viburnum recognitum,arrowwood viburnum,common
 Viburnum recognitum,northern arrowwood,common
+Vitex agnus-castus,chaste tree,common
+Vitex agnus-castus,vitex,common

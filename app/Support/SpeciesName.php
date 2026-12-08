@@ -15,7 +15,8 @@ class SpeciesName
 {
     /** Words in catalog names that describe the stock, not the plant. */
     private const NOISE = ['seed', 'seeds', 'seedling', 'seedlings', 'bareroot', 'bare root',
-        'container', 'containerized', 'd40', 'plug', 'plugs', 'cutting', 'cuttings'];
+        'container', 'containers', 'containerized', 'd40', 'plug', 'plugs', 'cutting', 'cuttings',
+        'hardwood', 'evergreen'];
 
     /** "Pine, Loblolly" -> "pine loblolly"; "Hawaiʻi" -> "hawaii"; "×" -> "x". */
     public static function normalize(string $name): string

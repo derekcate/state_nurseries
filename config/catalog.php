@@ -1,9 +1,12 @@
 <?php
 
+use App\Catalog\Nurseries\Georgia;
 use App\Catalog\Nurseries\Iowa;
 use App\Catalog\Nurseries\Kansas;
+use App\Catalog\Nurseries\Minnesota;
 use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
+use App\Catalog\Nurseries\Oklahoma;
 use App\Catalog\Nurseries\Tennessee;
 use App\Catalog\Nurseries\Virginia;
 use App\Catalog\Nurseries\WestTexas;
@@ -26,6 +29,11 @@ return [
     // Crawl-delay in the site's robots.txt wins.
     'delay_ms' => 1500,
 
+    // Slower pauses for sites that asked for them (by answering 429).
+    'host_delay_ms' => [
+        'gaseedlings.org' => 5000,
+    ],
+
     'timeout_seconds' => 30,
 
     // catalog:fetch skips a nursery whose CSV was checked fewer than this many
@@ -47,14 +55,17 @@ return [
      * - New Hampshire (buynhseedlings.com): Cloudflare challenges bots.
      * - Arkansas (mip.agri.arkansas.gov): robots.txt answered 503, which means
      *   stay out; try again later (its certificate chain is also incomplete).
-     * - Oklahoma (ag.ok.gov): robots.txt disallows URLs with "?", so its
-     *   product feed can't be paged; its shop pages could be read instead.
+     * - Kentucky (secure2.kentucky.gov): robots.txt answered 502 twice, so stay
+     *   out for now. Its store page lists every product on one page.
      */
     'sources' => [
+        'georgia-flint-river-nursery' => Georgia::class,
         'iowa-state-forest-nursery' => Iowa::class,
         'kansas-forest-service-tree-store' => Kansas::class,
+        'minnesota-state-forest-nursery' => Minnesota::class,
         'montana-conservation-seedling-nursery' => Montana::class,
         'north-carolina-forest-service-nurseries' => NorthCarolina::class,
+        'oklahoma-forest-regeneration-center' => Oklahoma::class,
         'tennessee-east-tennessee-nursery' => Tennessee::class,
         'texas-west-texas-nursery' => WestTexas::class,
         'virginia-department-of-forestry-nurseries' => Virginia::class,

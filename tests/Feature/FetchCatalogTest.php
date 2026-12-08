@@ -4,8 +4,10 @@ use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
 use App\Catalog\Nurseries\WestTexas;
 use App\Catalog\PoliteClient;
+use App\Catalog\Text;
 use App\Enums\PriceUnit;
 use App\Models\Offering;
+use App\Models\Species;
 use App\Support\CsvFile;
 use App\Support\SpeciesMatcher;
 use Illuminate\Http\Client\Request;
@@ -190,6 +192,9 @@ it('holds a row whose Latin name disagrees with its common name', function () {
     $matcher = new SpeciesMatcher;
 
     expect($matcher->match('Bur Oak', 'Quercus fictitia')['reason'])->toBe('Latin name disagrees')
+        // A known Latin name for a different species than the name says (Oklahoma's error).
+        ->and($matcher->match('Oak, Chinkapin hardwood containers', 'Quercus lyrata')['reason'])->toBe('Latin name disagrees')
+        ->and($matcher->match('Oak, Overcup', 'Quercus lyrata')['species_id'])->not->toBeNull()
         ->and($matcher->match('Elderberry', 'Sambucus nigra')['species_id'])->not->toBeNull()
         ->and($matcher->match('Fraser Fir Premium Family Plug + 2 Year - Qty of 10')['species_id'])->not->toBeNull();
 });
@@ -198,4 +203,21 @@ it('labels prices per seedling sold in lots', function () {
     $offering = new Offering(['price' => '2.10', 'price_unit' => 'each', 'bundle_size' => 25]);
 
     expect($offering->priceLabel())->toBe('$2.10 each, in lots of 25');
+});
+
+it('keeps a third decimal in bulk prices', function () {
+    expect(Text::money('0.078'))->toBe('0.078')
+        ->and(Text::money('41'))->toBe('41.00')
+        ->and(Text::money(2650, 2))->toBe('26.50')
+        ->and((new Offering(['price' => '0.078', 'price_unit' => 'each']))->priceLabel())->toBe('$0.078 each')
+        ->and((new Offering(['price' => '41.00', 'price_unit' => 'each']))->priceLabel())->toBe('$41.00 each');
+});
+
+it('lets a genus-level entry agree with any species of its genus', function () {
+    $matcher = new SpeciesMatcher;
+    $baccata = Species::where('scientific_name', 'Malus baccata')->value('id');
+
+    // "Apple, Crab" alone means the generic crabapple; the Latin name narrows it.
+    expect($matcher->match('Apple, Crab 1-0 (Malus baccata)', 'Malus baccata')['species_id'])->toBe($baccata)
+        ->and($matcher->match('Crabapple Containerized')['species_id'])->not->toBe($baccata);
 });
