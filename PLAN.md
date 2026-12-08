@@ -185,7 +185,7 @@ Get Derek's confirmation before starting each phase.
 - Shopify throttles HTTP/1.1 bots (429), so the client uses HTTP/2.
 - North Carolina's store link now points at store.turbify.net/nc-forestry/: buynctrees.com's own https certificate is for another domain.
 - Tests use frozen Phase 2 plant lists in `tests/fixtures/offerings/`, so a monthly fetch doesn't break `deploy.sh`. One test checks that every row of the real files is imported or listed for review.
-- **Still unmatched (by choice):** hybrid poplar and willow (Iowa), Prairie Sky poplar (Montana). These are hybrids without a single species, so they're left for Derek to decide.
+- **Hybrids:** "hybrid poplar" (`Populus hybrids`, also Montana's Prairie Sky poplar) and "hybrid willow" (`Salix hybrids`) are plant entries without a USDA symbol, added at Derek's request (2026-12-07).
 - **Not readable:** Maryland, Missouri, Wisconsin, New Hampshire, Arkansas for now. Reasons are in `config/catalog.php`.
 - **To do:**
   - Oklahoma (WooCommerce shop pages).
