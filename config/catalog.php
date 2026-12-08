@@ -7,6 +7,7 @@ use App\Catalog\Nurseries\Iowa;
 use App\Catalog\Nurseries\Kansas;
 use App\Catalog\Nurseries\Maryland;
 use App\Catalog\Nurseries\Minnesota;
+use App\Catalog\Nurseries\Missouri;
 use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
 use App\Catalog\Nurseries\Ohio;
@@ -33,9 +34,13 @@ return [
     // Crawl-delay in the site's robots.txt wins.
     'delay_ms' => 1500,
 
-    // Slower pauses for sites that asked for them (by answering 429).
+    // Slower pauses for sites that asked for them: Georgia answered 429 (too
+    // many requests); Missouri's store has no robots.txt, so it gets the 10 s
+    // Crawl-delay from mdc.mo.gov's; Maryland's matches its Crawl-delay.
     'host_delay_ms' => [
         'gaseedlings.org' => 5000,
+        'mdc12.mdc.mo.gov' => 10000,
+        'nursery.dnr.maryland.gov' => 2000,
     ],
 
     'timeout_seconds' => 30,
@@ -75,6 +80,7 @@ return [
         'iowa-state-forest-nursery' => Iowa::class,
         'kansas-forest-service-tree-store' => Kansas::class,
         'maryland-ayton-state-tree-nursery' => Maryland::class,
+        'missouri-george-o-white-nursery' => Missouri::class,
         'minnesota-state-forest-nursery' => Minnesota::class,
         'montana-conservation-seedling-nursery' => Montana::class,
         'north-carolina-forest-service-nurseries' => NorthCarolina::class,

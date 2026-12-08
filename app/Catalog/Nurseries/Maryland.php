@@ -69,10 +69,6 @@ class Maryland extends Source
 
     public function rows(): array
     {
-        if (self::PLANT_LIST === '') {
-            throw new FetchException('This reader isn\'t finished yet: fill in the TODOs in '.self::class.'.');
-        }
-
         $allrows = [];
         $seen = [];  // rows already read, by key, so a plant on two pages is kept once
 
@@ -106,7 +102,7 @@ class Maryland extends Source
                     scientificName: $latin,
                     sizeOrAge: $size,
                     bundleSize: $bundle[1] ?? null,
-                    price: $price[1] ?? null,
+                    price: isset($price[1]) ? Text::money(str_replace(',', '', $price[1])) : null,
                     priceUnit: PriceUnit::Each,
                     inStock: null, // TODO: the site's own wording
                     sourceUrl: $url,

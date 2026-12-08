@@ -76,9 +76,8 @@ Hamamelis vernalis,Ozark witchhazel,common
 Hamamelis vernalis,vernal witch-hazel,common
 Hamamelis vernalis,vernal witchhazel,common
 Hamamelis virginiana,American witchhazel,common
-Hamamelis virginiana,witch-hazel,common
-Hamamelis virginiana,witchhazel,common
 Hesperocyparis arizonica,Cupressus arizonica,scientific
+Hibiscus lasiocarpos,hairy rose mallow,common
 Holodiscus discolor,creambush,common
 Ilex decidua,deciduous holly,common
 Ilex decidua,possum haw,common
@@ -152,13 +151,16 @@ Prunus pumila,Prunus besseyi,scientific
 Prunus pumila,Prunus pumila var. besseyi,scientific
 Prunus pumila,sandcherry,common
 Prunus pumila,western sand cherry,common
+Prunus species,Prunus spp,catalog
 Pseudotsuga menziesii,Douglas fir,common
 Purshia tridentata,bitterbrush,common
 Quercus buckleyi,Buckley oak,common
 Quercus hybrids,Bur-English oak,trade
 Quercus hybrids,Bur-Gambel oak,trade
+Quercus hybrids,Concordia oak,trade
 Quercus hybrids,Quercus macrocarpa x gambelii,scientific
 Quercus hybrids,Quercus macrocarpa x robur,scientific
+Quercus hybrids,Quercus x introgressa,scientific
 Quercus macrocarpa,Quercus marcocarpa,catalog
 Quercus macrocarpa,Quercus marcrocarpa,catalog
 Quercus marilandica,black jack oak,common
@@ -183,6 +185,7 @@ Ribes sanguineum,Ribes sangeuineum,catalog
 Robinia pseudoacacia,falsa acacia,common
 Robinia pseudoacacia,robinia,common
 Rosa rugosa,Japanese rose,common
+Rubus species,Rubus spp,catalog
 Rudbeckia hirta,black-eyed Susan,common
 Salix boothii,Booth willow,common
 Salix exigua,coyote willow,common
@@ -216,6 +219,8 @@ Tilia americana,American linden,common
 Tilia americana,basswood,common
 Vaccinium membranaceum,thinleaf huckleberry,common
 Vaccinium ovalifolium,oval-leaf blueberry,common
+Viburnum prunifolium,black haw,common
+Viburnum prunifolium,blackhaw viburnum,common
 Viburnum recognitum,arrowwood,common
 Viburnum recognitum,arrowwood viburnum,common
 Viburnum recognitum,northern arrowwood,common

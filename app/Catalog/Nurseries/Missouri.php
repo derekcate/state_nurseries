@@ -22,17 +22,41 @@ use App\Enums\StockType;
  */
 class Missouri extends Source
 {
-    /** TODO: the page that lists the plants (the address in your browser's address bar). */
-    private const PLANT_LIST = '';
+    private const PLANT_LIST = ['https://mdc12.mdc.mo.gov/Applications/TreeSeedling/',
+        'https://mdc12.mdc.mo.gov/Applications/TreeSeedling/?page=2',
+        'https://mdc12.mdc.mo.gov/Applications/TreeSeedling/?page=3',
+        'https://mdc12.mdc.mo.gov/Applications/TreeSeedling/?page=4',
+        'https://mdc12.mdc.mo.gov/Applications/TreeSeedling/?page=5',
+    ];
 
-    /** TODO: CSS selector that matches each product on that page, like 'li.product-list'. */
-    private const PRODUCT = '';
+    private const BASE = 'https://mdc12.mdc.mo.gov';
 
-    /** TODO: inside one product, the selector for its name, like 'a.product-link'. */
-    private const NAME = '';
+    private const PRODUCT = 'div.thumbnail';
 
-    /** TODO: inside one product, the selector for its price, like '.price'. */
+    private const NAME = 'div.caption h4';
+
+    private const LATIN_NAME = 'div.caption h5 i';
+
     private const PRICE = '';
+
+    /** Missouri's order rule (from the order page): at least 10, then multiples of 25. */
+    private const MINIMUM = 10;
+
+    private const STEP = 25;
+
+    /** "25-75" => "25 to 75", "100+" => "100 or more", "10" => "10". */
+    private function tierLabel(string $qty): string
+    {
+        $qty = Text::plain($qty);
+        if (preg_match('/^(\d+)\s*-\s*(\d+)$/', $qty, $m)) {
+            return "$m[1] to $m[2]";
+        }
+        if (preg_match('/^(\d+)\s*\+$/', $qty, $m)) {
+            return "$m[1] or more";
+        }
+
+        return $qty;
+    }
 
     public function type(): SourceType
     {
@@ -41,40 +65,51 @@ class Missouri extends Source
 
     public function rows(): array
     {
-        if (self::PLANT_LIST === '') {
-            throw new FetchException('This reader isn\'t finished yet: fill in the TODOs in '.self::class.'.');
-        }
-
-        $page = $this->http->html(self::PLANT_LIST);
         $rows = [];
-        foreach ($page->querySelectorAll(self::PRODUCT) as $product) {
-            // Text::plain() turns HTML into plain text with single spaces.
-            $name = Text::plain($product->querySelector(self::NAME)?->textContent);
-            $text = Text::plain($product->innerHTML);  // everything the product shows
-            if ($name === '') {
-                continue;
+        foreach (self::PLANT_LIST as $url) {
+            $page = $this->http->html($url);
+
+            foreach ($page->querySelectorAll(self::PRODUCT) as $product) {
+                // Text::plain() turns HTML into plain text with single spaces.
+                $name = Text::plain($product->querySelector(self::NAME)?->textContent);
+                if (str_starts_with($name, 'Mixed')) {
+                    continue;   // a mix of several species isn't one plant
+                }
+                $latinName = Text::plain($product->querySelector(self::LATIN_NAME)?->textContent);
+
+                $form = $product->querySelector('div.caption form');
+                $orderUrl = $form?->getAttribute('action');
+
+                $orderUrl = $orderUrl !== null ? self::BASE.$orderUrl : null;
+
+                $order = $this->http->html($orderUrl);
+
+                foreach ($order->querySelectorAll('table.pricingTable tr') as $tr) {
+                    $cells = $tr->querySelectorAll('td');
+
+                    if (count($cells) < 2) {
+                        continue;   // the header row has <th> cells, not <td>
+                    }
+
+                    $label = $this->tierLabel($cells->item(0)->textContent);
+                    preg_match('/\$([\d,]+(?:\.\d+)?)/', $cells->item(1)->textContent, $price);
+
+                    $rows[] = new CatalogRow(
+                        rawName: $name,
+                        stockType: StockType::Bareroot,
+                        scientificName: $latinName ?: null,
+                        sizeOrAge: $label,
+                        bundleSize: $label === (string) self::MINIMUM ? self::MINIMUM : self::STEP,
+                        price: isset($price[1]) ? Text::money(str_replace(',', '', $price[1])) : null,
+                        priceUnit: PriceUnit::Each,
+                        inStock: ! str_contains(strtoupper(Text::plain($product->querySelector('figcaption')?->textContent)), 'SOLD OUT'),
+                        sourceUrl: $orderUrl,
+                    );
+                }
             }
-
-            // "$1.25" or "$41.00" => 1.25 or 41.00
-            preg_match('/\$([\d,]+(?:\.\d+)?)/', Text::plain($product->querySelector(self::PRICE)?->textContent), $price);
-
-            // TODO: if the price is for a bundle, find the count, e.g. "bundle of 25":
-            // preg_match('/bundle of (\d+)/i', $text, $bundle);
-
-            $rows[] = new CatalogRow(
-                rawName: $name,
-                stockType: StockType::Bareroot,      // TODO: Bareroot, Container, Plug, Seed or Cutting
-                scientificName: null,                  // TODO: e.g. Text::plain($product->querySelector('i')?->textContent) ?: null
-                sizeOrAge: null,                      // TODO: e.g. '1-0', '12-18 in', or null
-                bundleSize: null,                     // TODO: e.g. isset($bundle[1]) ? (int) $bundle[1] : null
-                price: isset($price[1]) ? Text::money(str_replace(',', '', $price[1])) : null,
-                priceUnit: PriceUnit::Each,           // TODO: Each (per seedling) or Bundle (per bundle)
-                inStock: ! str_contains(strtolower($text), 'sold out'), // TODO: the site's own wording
-                sourceUrl: self::PLANT_LIST,          // TODO: the product's own page, if it has one
-            );
-        }
-        if (! $rows) {
-            throw new FetchException('Found no products on the plant list page. Check the PRODUCT selector, or the store layout may have changed.');
+            if (! $rows) {
+                throw new FetchException('Found no products on the plant list page. Check the PRODUCT selector, or the store layout may have changed.');
+            }
         }
 
         return $rows;

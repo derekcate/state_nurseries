@@ -3,6 +3,7 @@
 use App\Catalog\FetchException;
 use App\Catalog\Nurseries\Idaho;
 use App\Catalog\Nurseries\Maryland;
+use App\Catalog\Nurseries\Missouri;
 use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
 use App\Catalog\Nurseries\WestTexas;
@@ -262,6 +263,76 @@ it('stops reading Maryland when a plant on two pages has two prices', function (
 
     (new Maryland(new PoliteClient))->rows();
 })->throws(FetchException::class, 'White Oak is listed twice with different prices');
+
+/**
+ * Missouri's store, made up from Derek's model of the layout (not copied from
+ * the site): list pages of div.thumbnail products, each with an "Order here"
+ * form whose page has the price table (10, 25-75, 100+).
+ *
+ * @param  array<string, string>  $pages  list page query ('' or '?page=2') => products HTML
+ * @param  array<string, list<array{string, string}>>  $tiers  order path => [qty, price] rows
+ */
+function fakeMissouri(array $pages, array $tiers): void
+{
+    Http::fake(function (Request $request) use ($pages, $tiers) {
+        $url = $request->url();
+        if ($url === 'https://mdc12.mdc.mo.gov/robots.txt') {
+            return Http::response('Not found', 404);   // no robots.txt: everything allowed
+        }
+        foreach ($pages as $query => $products) {
+            if ($url === 'https://mdc12.mdc.mo.gov/Applications/TreeSeedling/'.$query) {
+                return Http::response("<html><div>$products</div></html>");
+            }
+        }
+        foreach ($tiers as $path => $rows) {
+            if ($url === 'https://mdc12.mdc.mo.gov'.$path) {
+                $trs = implode('', array_map(fn ($r) => "<tr><td>$r[0]</td><td>\$$r[1]</td></tr>", $rows));
+
+                return Http::response("<table class=\"pricingTable text-center\"><tbody><tr><th>qty</th><th>Price</th></tr>$trs</tbody></table>");
+            }
+        }
+
+        return Http::response('Not found', 404);
+    });
+}
+
+function missouriProduct(string $name, string $latin, string $orderPath, bool $soldOut = false): string
+{
+    $caption = $soldOut ? '<figcaption class="wp-caption-text">SOLD OUT – PLACE ORDER FOR POSSIBLE REALLOCATION.</figcaption>' : '';
+
+    return "<div class=\"thumbnail\"><figure class=\"wp-caption\"><a href=\"#PlantPopOut\"><img src=\"p.jpg\"></a>$caption</figure>
+        <div class=\"caption\"><h4>$name</h4><h5><i>$latin</i></h5><div class=\"ellipsis\">About the plant...</div>
+        <form action=\"$orderPath\"><input type=\"submit\" value=\"Order here\"></form></div></div>";
+}
+
+it('reads Missouri plants from the list pages and price tiers from each order page', function () {
+    $tiers = [['10', '2.50'], ['25-75', '1.50'], ['100+', '1.25']];
+    fakeMissouri([
+        '' => missouriProduct('White Oak', 'Quercus alba', '/Order/1').missouriProduct('Witchhazel', 'Hamamelis vernalis', '/Order/2', soldOut: true),
+        '?page=2' => missouriProduct('Mixed Hickory (2-0)', 'Carya spp', '/Order/3'),
+        '?page=3' => '', '?page=4' => '', '?page=5' => '',
+    ], ['/Order/1' => $tiers, '/Order/2' => $tiers, '/Order/3' => $tiers]);
+
+    $rows = collect((new Missouri(new PoliteClient))->rows());
+
+    expect($rows)->toHaveCount(6);
+    $oak = $rows->where('rawName', 'White Oak')->keyBy('sizeOrAge');
+    expect($oak->pluck('sizeOrAge')->values()->all())->toBe(['10', '25 to 75', '100 or more'])
+        ->and($oak->map(fn ($r) => [$r->bundleSize, $r->price])->all())->toBe(['10' => [10, '2.50'], '25 to 75' => [25, '1.50'], '100 or more' => [25, '1.25']])
+        ->and($oak['10']->scientificName)->toBe('Quercus alba')
+        ->and($oak['10']->priceUnit)->toBe(PriceUnit::Each)
+        ->and($oak['10']->inStock)->toBeTrue()
+        ->and($oak['10']->sourceUrl)->toBe('https://mdc12.mdc.mo.gov/Order/1')
+        ->and($rows->where('rawName', 'Witchhazel')->pluck('inStock')->unique()->all())->toBe([false]);
+    // Mixes are skipped before their order page is fetched.
+    Http::assertNotSent(fn (Request $r) => $r->url() === 'https://mdc12.mdc.mo.gov/Order/3');
+});
+
+it('stops reading Missouri when the list pages show no plants', function () {
+    fakeMissouri(['' => '<p>Ordering opens in the fall.</p>', '?page=2' => '', '?page=3' => '', '?page=4' => '', '?page=5' => ''], []);
+
+    (new Missouri(new PoliteClient))->rows();
+})->throws(FetchException::class, 'Found no products');
 
 it('walks the North Carolina store from category pages to items', function () {
     $base = 'https://store.turbify.net/nc-forestry/';
