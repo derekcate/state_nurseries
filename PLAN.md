@@ -193,6 +193,7 @@ Get Derek's confirmation before starting each phase.
 - **Not readable:** Maryland, Missouri, Wisconsin, New Hampshire, Arkansas, Kentucky and Florida for now. Reasons are in `config/catalog.php`.
 - **To do:**
   - Retry Arkansas and Kentucky (their robots.txt still answered 503 and 502 on 2026-12-08).
+  - Maryland and Missouri: Derek is writing these readers (2026-12-08), from starter files and [docs/writing-a-reader.md](docs/writing-a-reader.md). They aren't in `config/catalog.php` until they work.
 - **Review page** (`/review/unmatched`, laptop only: the route exists only when `APP_ENV` is local or testing, so the live site answers 404). It lists every held catalog name by nursery with the store's Latin name, why it was held, the closest plants and a ready-to-paste `species_aliases.csv` line for each. `import:offerings` rebuilds `unmatched_names` on every run (keeping `first_seen`), so fixed names drop off; a name an alias fixes before the next import shows "matches … now".
 
 **Phase 4: Upkeep**
