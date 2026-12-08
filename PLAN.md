@@ -15,8 +15,8 @@ Live address (planned): https://statenurseries.cateenterprises.com
 - **Done:** [data/states.csv](data/states.csv) (all 50 states) and [data/nurseries.csv](data/nurseries.csv) (the 30 nurseries), built from the research notes.
 - **Done:** Plan review (2026-12-05). Decisions are recorded in the next section.
 - **Done: Phase 1 (2026-12-07).** Live at https://statenurseries.cateenterprises.com: the home page, a page for each state and each nursery, loaded from the CSVs by `import:directory` and deployed with `./deploy.sh`.
-- **Phase 2 done locally (2026-12-07):** 129 species and 386 aliases (USDA PLANTS names and symbols), plant lists for Kansas, West Texas and Virginia (142 listings, all matched), search at `/search`, and a page per plant at `/plants/<slug>`. The "loblolly pine" search works. Not yet deployed.
-- **Next:** deploy Phase 2, then Phase 3 (importers).
+- **Phase 2 done and deployed (2026-12-07):** 129 species and 386 aliases (USDA PLANTS names and symbols), plant lists for Kansas, West Texas and Virginia (142 listings, all matched), search at `/search`, and a page per plant at `/plants/<slug>`. The "loblolly pine" search works.
+- **Next:** Phase 3 (importers). Derek decides first whether the site's own importer may read the Maryland and Missouri catalogs.
 
 ## Decisions (2026-12-05)
 
@@ -156,7 +156,7 @@ Get Derek's confirmation before starting each phase.
 - Pages: a home page with the state list, a state page and a nursery page. Each nursery page shows "last verified." The site footer has a "not affiliated with any state agency" note and a "report a correction" link.
 - A GitHub deploy key, server `.env`, and `deploy.sh` adapted from job_application_tracker. Deploy to prove the pipeline works end to end.
 
-**Phase 2: Species and search, with manual data (done locally 2026-12-07)**
+**Phase 2: Species and search, with manual data (done, deployed 2026-12-07)**
 - `data/species.csv`: 129 species. These are the species in the three catalogs plus about 25 other common state-nursery species. Names and symbols were checked against the USDA PLANTS API. Five have no USDA symbol (Afghan pine, Mexican sycamore, Oriental arborvitae, Chinese chestnut, hybrid chestnut).
 - `data/species_aliases.csv`: other common names from USDA, older scientific names, and catalog misspellings (kind `catalog`, never shown to visitors). USDA's profile API doesn't return synonyms, so those were written by hand.
 - Offerings from Kansas and West Texas (Shopify `products.json`) and Virginia (WooCommerce Store API), one request each, in `data/offerings/2026-27/`. Each row has a `scientific_name` hint taken from the catalog. Bundles, packs and supplies are left out. West Texas doesn't publish how many seedlings a price buys, so its rows have no bundle size or price unit.
