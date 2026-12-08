@@ -16,8 +16,8 @@ Live address (planned): https://statenurseries.cateenterprises.com
 - **Done:** Plan review (2026-12-05). Decisions are recorded in the next section.
 - **Done: Phase 1 (2026-12-07).** Live at https://statenurseries.cateenterprises.com: the home page, a page for each state and each nursery, loaded from the CSVs by `import:directory` and deployed with `./deploy.sh`.
 - **Phase 2 done and deployed (2026-12-07):** 129 species and 386 aliases (USDA PLANTS names and symbols), plant lists for Kansas, West Texas and Virginia (142 listings, all matched), search at `/search`, and a page per plant at `/plants/<slug>`. The "loblolly pine" search works.
-- **Phase 3 in progress (2026-12-07):** `catalog:fetch` reads store sites and writes the plant-list CSVs. Readers for 7 nurseries (Iowa, Kansas, Montana, North Carolina, Tennessee, West Texas, Virginia): 371 listings, 171 species.
-- **Next:** more readers (Oklahoma, then the custom sites), then Phase 4.
+- **Phase 3 in progress (2026-12-08):** `catalog:fetch` reads store sites and writes the plant-list CSVs. Readers for 13 nurseries (Georgia, Idaho, Illinois, Iowa, Kansas, Minnesota, Montana, North Carolina, Ohio, Oklahoma, Tennessee, West Texas, Virginia): 656 listings, 220 species.
+- **Next:** retry Arkansas and Kentucky, the unmatched-names review, then Phase 4.
 
 ## Decisions (2026-12-05)
 
@@ -175,8 +175,10 @@ Get Derek's confirmation before starting each phase.
 - **Readers** live in `app/Catalog/Nurseries/` and are listed in `config/catalog.php`:
   - Shopify `products.json`: Kansas, West Texas, Montana.
   - WooCommerce Store API: Virginia, Tennessee.
-  - HTML: Iowa (Shift4Shop, one request per product), North Carolina (Turbify, walks category pages to items).
-  - The readers reproduce the Phase 2 hand-built files exactly.
+  - WooCommerce shop pages: Oklahoma (price and pack step from each product page).
+  - HTML: Iowa (Shift4Shop, one request per product), North Carolina (Turbify, walks category pages to items), Georgia (k-eCommerce, price tiers per product; 5 s between requests after it answered 429), Minnesota (list pages with price-tier tables), Ohio (sitemap, then each page's JSON-LD; the "Load more" API is disallowed in robots.txt), Illinois (seed packets, priced per pound), Idaho (TouchNet, one page lists everything).
+  - The first seven readers reproduce the Phase 2 hand-built files exactly.
+  - Where a store's own Latin name is wrong, the reader has a `LATIN` override with a comment (Kansas, Oklahoma, Minnesota, Idaho).
 - **Rules learned:**
   - A store marking everything unavailable is between sales, so availability is left blank rather than "sold out".
   - The same plant in two pack sizes is two listings, so `bundle_size` is part of the offering key (migration `add_bundle_size_to_offerings_natural_key`).
@@ -186,11 +188,11 @@ Get Derek's confirmation before starting each phase.
 - North Carolina's store link now points at store.turbify.net/nc-forestry/: buynctrees.com's own https certificate is for another domain.
 - Tests use frozen Phase 2 plant lists in `tests/fixtures/offerings/`, so a monthly fetch doesn't break `deploy.sh`. One test checks that every row of the real files is imported or listed for review.
 - **Hybrids:** "hybrid poplar" (`Populus hybrids`, also Montana's Prairie Sky poplar) and "hybrid willow" (`Salix hybrids`) are plant entries without a USDA symbol, added at Derek's request (2026-12-07).
-- **Not readable:** Maryland, Missouri, Wisconsin, New Hampshire, Arkansas for now. Reasons are in `config/catalog.php`.
+- **Price tiers** (Georgia, Minnesota) become one listing per tier, with `size_or_age` like "100 to 999". Prices keep a third decimal when a store uses one (Georgia's bulk pines; migration `widen_offerings_price_to_three_decimals`).
+- **Hybrid oak** (`Quercus hybrids`) joined the hybrids for Idaho's bur-English and bur-Gambel oaks (2026-12-08).
+- **Not readable:** Maryland, Missouri, Wisconsin, New Hampshire, Arkansas, Kentucky and Florida for now. Reasons are in `config/catalog.php`.
 - **To do:**
-  - Oklahoma (WooCommerce shop pages).
-  - Florida, Georgia, Idaho, Illinois, Kentucky, Minnesota and Ohio (custom sites, one reader each).
-  - Retry Arkansas.
+  - Retry Arkansas and Kentucky (their robots.txt answered with server errors).
   - The `unmatched_names` review page or command. For now `catalog:fetch` and `import:offerings` print the list.
 
 **Phase 4: Upkeep**

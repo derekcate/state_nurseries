@@ -1,5 +1,6 @@
 <?php
 
+use App\Catalog\Nurseries\Idaho;
 use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
 use App\Catalog\Nurseries\WestTexas;
@@ -163,6 +164,31 @@ it('reads West Texas quantities from the product pages', function () {
         ->and($rows['Live Oak - D40']->bundleSize)->toBeNull()
         ->and($rows['Live Oak - D40']->priceUnit)->toBeNull()
         ->and($rows['Live Oak - D40']->sizeOrAge)->toBe('D40');
+});
+
+it('reads Idaho sizes, multiples, Latin names and sold-out items', function () {
+    $base = 'https://marketplace.uidaho.edu';
+    $item = fn (string $id, string $name, string $latin, int $multiple, string $price, bool $soldOut = false) => "<li class=\"media product-list\">
+        <div class=\"col-md-4 product-detail-description\"><a href=\"/C20272_ustores/web/product_detail.jsp?PRODUCTID=$id\" class=\"categoryDetailedLayoutProductLink\">$name</a>
+        ".($soldOut ? '<p>Sorry, this product is currently sold out.</p>' : '')."<p>Common name<br>$latin<br><span style=\"font-weight:700\">MUST BE ORDERED IN MULTIPLES OF $multiple </span></p></div>
+        <p class=\"form-control-static\">\$$price</p></li>";
+    Http::fake([
+        $base.'/robots.txt' => Http::response("User-agent: *\nDisallow: /cgi-bin/\n"),
+        $base.'/C20272_ustores/web/store_cat.jsp*' => Http::response('<ul>'
+            .$item('1', 'Fir, Grand (8 cui Conifer)', '<i>Abies grandis</i>', 10, '3.05')
+            .$item('2', 'Alder, Thinleaf (20 cui Shrub)', '<span style="font-style:italic">Alnus incana var. tenuifolia</span>', 5, '3.89', soldOut: true)
+            .$item('3', 'Sumac, Smooth (20 cui Shrub)', '<i>Abies concolor</i>', 10, '3.89')
+            .'</ul>'),
+    ]);
+
+    $rows = collect((new Idaho(new PoliteClient))->rows())->keyBy('rawName');
+
+    $fir = $rows['Fir, Grand (8 cui Conifer)'];
+    expect([$fir->sizeOrAge, $fir->bundleSize, $fir->price, $fir->scientificName, $fir->inStock])->toBe(['8 cu in', 10, '3.05', 'Abies grandis', true])
+        ->and($fir->sourceUrl)->toBe($base.'/C20272_ustores/web/product_detail.jsp?PRODUCTID=1')
+        ->and($rows['Alder, Thinleaf (20 cui Shrub)']->scientificName)->toBe('Alnus incana var. tenuifolia')
+        ->and($rows['Alder, Thinleaf (20 cui Shrub)']->inStock)->toBeFalse()
+        ->and($rows['Sumac, Smooth (20 cui Shrub)']->scientificName)->toBe('Rhus glabra');
 });
 
 it('walks the North Carolina store from category pages to items', function () {

@@ -1,11 +1,14 @@
 <?php
 
 use App\Catalog\Nurseries\Georgia;
+use App\Catalog\Nurseries\Idaho;
+use App\Catalog\Nurseries\Illinois;
 use App\Catalog\Nurseries\Iowa;
 use App\Catalog\Nurseries\Kansas;
 use App\Catalog\Nurseries\Minnesota;
 use App\Catalog\Nurseries\Montana;
 use App\Catalog\Nurseries\NorthCarolina;
+use App\Catalog\Nurseries\Ohio;
 use App\Catalog\Nurseries\Oklahoma;
 use App\Catalog\Nurseries\Tennessee;
 use App\Catalog\Nurseries\Virginia;
@@ -57,14 +60,20 @@ return [
      *   stay out; try again later (its certificate chain is also incomplete).
      * - Kentucky (secure2.kentucky.gov): robots.txt answered 502 twice, so stay
      *   out for now. Its store page lists every product on one page.
+     * - Florida (ffsseedlingsales.fdacs.gov): products and prices load by
+     *   script after the page arrives, so there is nothing to read in the
+     *   HTML. Mostly pines and wiregrass.
      */
     'sources' => [
         'georgia-flint-river-nursery' => Georgia::class,
+        'idaho-pitkin-forest-nursery' => Idaho::class,
+        'illinois-mason-state-tree-nursery' => Illinois::class,
         'iowa-state-forest-nursery' => Iowa::class,
         'kansas-forest-service-tree-store' => Kansas::class,
         'minnesota-state-forest-nursery' => Minnesota::class,
         'montana-conservation-seedling-nursery' => Montana::class,
         'north-carolina-forest-service-nurseries' => NorthCarolina::class,
+        'ohio-buckeye-state-tree-nursery' => Ohio::class,
         'oklahoma-forest-regeneration-center' => Oklahoma::class,
         'tennessee-east-tennessee-nursery' => Tennessee::class,
         'texas-west-texas-nursery' => WestTexas::class,

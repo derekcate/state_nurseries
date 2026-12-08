@@ -23,23 +23,34 @@ Taxodium distichum,baldcypress,TADI2,conifer
 Abies balsamea,balsam fir,ABBA,conifer
 Salix bebbiana,Bebb willow,SABE2,shrub
 Artemisia tridentata,big sagebrush,ARTR2,shrub
+Acer grandidentatum,bigtooth maple,ACGR3,hardwood
+Prunus emarginata,bitter cherry,PREM,shrub
+Carya cordiformis,bitternut hickory,CACO15,hardwood
 Prunus serotina,black cherry,PRSE2,hardwood
 Aronia melanocarpa,black chokeberry,ARME6,shrub
 Populus balsamifera ssp. trichocarpa,black cottonwood,POBAT,hardwood
+Crataegus douglasii,black hawthorn,CRDO2,shrub
 Robinia pseudoacacia,black locust,ROPS,hardwood
+Acer nigrum,black maple,ACNI5,hardwood
 Quercus velutina,black oak,QUVE,hardwood
 Picea mariana,black spruce,PIMA,conifer
 Juglans nigra,black walnut,JUNI,hardwood
+Rudbeckia hirta,blackeyed Susan,RUHI2,forb
 Nyssa sylvatica,blackgum,NYSY,hardwood
 Quercus marilandica,blackjack oak,QUMA3,hardwood
 Gaillardia aristata,blanketflower,GAAR,forb
+Sambucus nigra ssp. cerulea,blue elderberry,SANIC5,shrub
 Picea pungens,blue spruce,PIPU,conifer
 Salix boothii,Booth's willow,SABO2,shrub
 Acer negundo,boxelder,ACNE2,hardwood
+Picea breweriana,Brewer spruce,PIBR,conifer
 Quercus macrocarpa,bur oak,QUMA2,hardwood
 Juglans cinerea,butternut,JUCI,hardwood
+Eryngium yuccifolium,button eryngo,ERYU,forb
 Abies balsamea var. phanerolepis,Canaan fir,ABBAP,conifer
 Amelanchier canadensis,Canadian serviceberry,AMCA4,shrub
+Sorbus scopulina var. cascadensis,Cascade mountain ash,SOSCC,shrub
+Frangula purshiana,cascara buckthorn,FRPU7,shrub
 Ulmus crassifolia,cedar elm,ULCR,hardwood
 Quercus pagoda,cherrybark oak,QUPA5,hardwood
 Quercus montana,chestnut oak,QUMO4,hardwood
@@ -54,7 +65,12 @@ Physocarpus opulifolius,common ninebark,PHOP,shrub
 Pyrus communis,common pear,PYCO,hardwood
 Diospyros virginiana,common persimmon,DIVI5,hardwood
 Amelanchier arborea,common serviceberry,AMAR3,shrub
+Ilex verticillata,common winterberry,ILVE,shrub
+Abies lasiocarpa var. arizonica,corkbark fir,ABLAA,conifer
 Malus species,crabapple,,hardwood
+Magnolia acuminata,cucumber tree,MAAC,hardwood
+Metasequoia glyptostroboides,dawn redwood,MEGL8,conifer
+Liatris spicata,dense blazing star,LISP,forb
 Chilopsis linearis,desert willow,CHLI2,hardwood
 Pseudotsuga menziesii,Douglas-fir,PSME,conifer
 Salix drummondiana,Drummond's willow,SADR,shrub
@@ -64,18 +80,23 @@ Cercis canadensis,eastern redbud,CECA4,hardwood
 Juniperus virginiana,eastern redcedar,JUVI,conifer
 Pinus strobus,eastern white pine,PIST,conifer
 Picea engelmannii,Engelmann spruce,PIEN,conifer
+Juglans regia,English walnut,JURE80,hardwood
 Amorpha fruticosa,false indigo bush,AMFR,shrub
 Cornus florida,flowering dogwood,COFL2,hardwood
+Penstemon digitalis,foxglove beardtongue,PEDI,forb
 Rhus aromatica,fragrant sumac,RHAR4,shrub
 Abies fraseri,Fraser fir,ABFR,conifer
 Ribes aureum,golden currant,RIAU,shrub
 Abies grandis,grand fir,ABGR,conifer
 Cornus racemosa,gray dogwood,CORA6,shrub
+Pinus longaeva,Great Basin bristlecone pine,PILO,conifer
 Fraxinus pennsylvanica,green ash,FRPE,hardwood
 Gleditsia triacanthos,honeylocust,GLTR,hardwood
+Quercus hybrids,hybrid oak,,hardwood
 Populus hybrids,hybrid poplar,,hardwood
 Salix hybrids,hybrid willow,,hardwood
 Festuca idahoensis,Idaho fescue,FEID,grass
+Calocedrus decurrens,incense cedar,CADE27,conifer
 Sorghastrum nutans,Indiangrass,SONU2,grass
 Pinus pinea,Italian stone pine,PIPI7,conifer
 Pinus banksiana,jack pine,PIBA2,conifer
@@ -85,26 +106,35 @@ Cornus kousa,kousa dogwood,COKO2,hardwood
 Philadelphus lewisii,Lewis' mock orange,PHLE4,shrub
 Vitex agnus-castus,lilac chastetree,VIAG,shrub
 Pinus flexilis,limber pine,PIFL2,conifer
+Schizachyrium scoparium,little bluestem,SCSC,grass
 Quercus virginiana,live oak,QUVI,hardwood
 Pinus taeda,loblolly pine,PITA,conifer
 Pinus contorta,lodgepole pine,PICO,conifer
 Pinus palustris,longleaf pine,PIPA2,conifer
+Physocarpus malvaceus,mallow ninebark,PHMA5,shrub
 Ungnadia speciosa,Mexican buckeye,UNSP,hardwood
 Platanus mexicana,Mexican sycamore,,hardwood
 Carya tomentosa,mockernut hickory,CATO6,hardwood
+Picea mongolica,Mongolian spruce,,conifer
+Vaccinium membranaceum,mountain huckleberry,VAME,shrub
 Prunus tomentosa,Nanking cherry,,shrub
 Viburnum lentago,nannyberry,VILE,shrub
 Salix exigua,narrowleaf willow,SAEX,shrub
+Morella pensylvanica,northern bayberry,MOPE6,shrub
 Catalpa speciosa,northern catalpa,CASP8,hardwood
 Quercus rubra,northern red oak,QURU,hardwood
 Lindera benzoin,northern spicebush,LIBE3,shrub
 Thuja occidentalis,northern white-cedar,THOC2,conifer
 Picea abies,Norway spruce,PIAB,conifer
 Quercus texana,Nuttall oak,QUTE,hardwood
+Holodiscus discolor,oceanspray,HODI,shrub
+Aesculus glabra,Ohio buckeye,AEGL,hardwood
 Platycladus orientalis,Oriental arborvitae,,conifer
 Maclura pomifera,Osage orange,MAPO,hardwood
+Vaccinium ovalifolium,oval-leaf huckleberry,VAOV,shrub
 Quercus lyrata,overcup oak,QULY,hardwood
 Hamamelis vernalis,Ozark witch-hazel,HAVE2,shrub
+Echinacea pallida,pale purple coneflower,ECPA,forb
 Betula papyrifera,paper birch,BEPA,hardwood
 Asimina triloba,pawpaw,ASTR,hardwood
 Carya illinoinensis,pecan,CAIL2,hardwood
@@ -115,16 +145,23 @@ Pinus edulis,pinyon pine,PIED,conifer
 Populus deltoides ssp. monilifera,plains cottonwood,PODEM,hardwood
 Pinus ponderosa,ponderosa pine,PIPO,conifer
 Quercus stellata,post oak,QUST,hardwood
+Echinacea purpurea,purple coneflower,ECPU,forb
+Salvia dorrii,purple sage,SADO4,forb
+Salix purpurea,purpleosier willow,SAPU2,shrub
 Populus tremuloides,quaking aspen,POTR5,hardwood
+Ribes sanguineum,red flowering currant,RISA,shrub
 Acer rubrum,red maple,ACRU,hardwood
 Morus rubra,red mulberry,MORU2,hardwood
 Pinus resinosa,red pine,PIRE,conifer
 Cornus sericea,redosier dogwood,COSE16,shrub
+Ceanothus sanguineus,redstem ceanothus,CESA,shrub
 Betula nigra,river birch,BENI,hardwood
+Pinus aristata,Rocky Mountain bristlecone pine,PIAR,conifer
 Juniperus scopulorum,Rocky Mountain juniper,JUSC2,conifer
 Acer glabrum,Rocky Mountain maple,ACGL,hardwood
 Spiraea splendens,rose meadowsweet,SPSP2,shrub
 Cornus drummondii,roughleaf dogwood,CODR,shrub
+Rosa rugosa,rugosa rose,RORU,shrub
 Prunus pumila,sand cherry,PRPU3,shrub
 Salix interior,sandbar willow,SAIN3,shrub
 Poa secunda,Sandberg bluegrass,POSE,grass
@@ -136,10 +173,12 @@ Salix scouleriana,Scouler's willow,SASC,shrub
 Carya ovata,shagbark hickory,CAOV2,hardwood
 Carya laciniosa,shellbark hickory,CALA21,hardwood
 Pinus echinata,shortleaf pine,PIEC2,conifer
+Asclepias speciosa,showy milkweed,ASSP,forb
 Quercus shumardii,Shumard oak,QUSH,hardwood
 Malus baccata,Siberian crabapple,MABA,hardwood
 Larix sibirica,Siberian larch,LASI3,conifer
 Caragana arborescens,Siberian peashrub,CAAR18,shrub
+Bouteloua curtipendula,sideoats grama,BOCU,grass
 Cornus amomum,silky dogwood,COAM2,shrub
 Shepherdia argentea,silver buffaloberry,SHAR,shrub
 Acer saccharinum,silver maple,ACSA2,hardwood
@@ -152,15 +191,19 @@ Catalpa bignonioides,southern catalpa,CABI8,hardwood
 Quercus falcata,southern red oak,QUFA,hardwood
 Pinus strobiformis,southwestern white pine,PIST3,conifer
 Rhus typhina,staghorn sumac,RHTY,shrub
+Ribes viscosissimum,sticky currant,RIVI3,shrub
+Abies lasiocarpa,subalpine fir,ABLA,conifer
 Acer saccharum,sugar maple,ACSA3,hardwood
 Celtis laevigata,sugarberry,CELA,hardwood
 Quercus michauxii,swamp chestnut oak,QUMI,hardwood
 Quercus bicolor,swamp white oak,QUBI,hardwood
+Malus coronaria,sweet crab apple,MACO5,hardwood
 Magnolia virginiana,sweetbay magnolia,MAVI2,hardwood
 Liquidambar styraciflua,sweetgum,LIST2,hardwood
 Larix laricina,tamarack,LALA,conifer
 Fraxinus albicans,Texas ash,FRAL3,hardwood
 Quercus buckleyi,Texas red oak,QUBU2,hardwood
+Rubus parviflorus,thimbleberry,RUPA,shrub
 Alnus incana ssp. tenuifolia,thinleaf alder,ALINT,hardwood
 Liriodendron tulipifera,tuliptree,LITU,hardwood
 Pinus virginiana,Virginia pine,PIVI2,conifer
@@ -169,10 +212,12 @@ Betula occidentalis,water birch,BEOC2,hardwood
 Carya aquatica,water hickory,CAAQ2,hardwood
 Quercus nigra,water oak,QUNI,hardwood
 Nyssa aquatica,water tupelo,NYAQ2,hardwood
+Tsuga heterophylla,western hemlock,TSHE,conifer
 Larix occidentalis,western larch,LAOC,conifer
 Thuja plicata,western redcedar,THPL,conifer
 Sapindus saponaria var. drummondii,western soapberry,SASAD,hardwood
 Pinus monticola,western white pine,PIMO3,conifer
+Abies concolor,white fir,ABCO,conifer
 Quercus alba,white oak,QUAL,hardwood
 Spiraea betulifolia,white spirea,SPBE2,shrub
 Picea glauca,white spruce,PIGL,conifer
@@ -180,3 +225,5 @@ Monarda fistulosa,wild bergamot,MOFI,forb
 Quercus phellos,willow oak,QUPH,hardwood
 Ulmus alata,winged elm,ULAL,hardwood
 Rosa woodsii,Woods' rose,ROWO,shrub
+Artemisia tridentata ssp. wyomingensis,Wyoming big sagebrush,ARTRW8,shrub
+Aesculus flava,yellow buckeye,AEFL,hardwood
