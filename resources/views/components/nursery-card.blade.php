@@ -14,5 +14,6 @@
         <a href="{{ $nursery->store_url }}" rel="noopener" class="mt-3 inline-block rounded-md bg-green-800 px-4 py-2 text-sm font-medium text-white hover:bg-green-900">
             {{ $nursery->sales_mode === \App\Enums\SalesMode::OnlineStore ? 'Go to the store' : 'How to order' }}
         </a>
+        <x-link-warning :check="$nursery->brokenLink('store')" class="mt-2" />
     @endif
 </article>

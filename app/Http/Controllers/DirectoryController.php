@@ -21,14 +21,14 @@ class DirectoryController extends Controller
 
     public function state(State $state): View
     {
-        $state->load(['nurseries' => fn ($q) => $q->orderBy('name'), 'servedBy.state']);
+        $state->load(['nurseries' => fn ($q) => $q->orderBy('name')->with('linkChecks'), 'servedBy.state', 'servedBy.linkChecks']);
 
         return view('directory.state', ['state' => $state]);
     }
 
     public function nursery(Nursery $nursery): View
     {
-        $nursery->load(['state', 'alsoServes']);
+        $nursery->load(['state', 'alsoServes', 'linkChecks']);
         $latestSeason = $nursery->offerings()->max('season');
         $offerings = $latestSeason === null ? collect() : $nursery->offerings()
             ->where('season', $latestSeason)

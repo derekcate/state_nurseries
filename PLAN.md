@@ -17,7 +17,7 @@ Live address (planned): https://statenurseries.cateenterprises.com
 - **Done: Phase 1 (2026-12-07).** Live at https://statenurseries.cateenterprises.com: the home page, a page for each state and each nursery, loaded from the CSVs by `import:directory` and deployed with `./deploy.sh`.
 - **Phase 2 done and deployed (2026-12-07):** 129 species and 386 aliases (USDA PLANTS names and symbols), plant lists for Kansas, West Texas and Virginia (142 listings, all matched), search at `/search`, and a page per plant at `/plants/<slug>`. The "loblolly pine" search works.
 - **Phase 3 in progress (2026-12-08):** `catalog:fetch` reads store sites and writes the plant-list CSVs. Readers for 15 nurseries (Georgia, Idaho, Illinois, Iowa, Kansas, Maryland, Minnesota, Missouri, Montana, North Carolina, Ohio, Oklahoma, Tennessee, West Texas, Virginia): 869 listings.
-- **Next:** retry Arkansas and Kentucky now and then, then Phase 4.
+- **Next:** finish the Phase 4 server setup (mailbox, `.env`, crontab).
 
 ## Decisions (2026-12-05)
 
@@ -197,10 +197,14 @@ Get Derek's confirmation before starting each phase.
   - Check the USDA symbols for beach plum, Chickasaw plum, possumhaw, southern crabapple and blackhaw, and look up woolly rose mallow's (added from memory on 2026-12-08 while USDA's API answered 500).
 - **Review page** (`/review/unmatched`, laptop only: the route exists only when `APP_ENV` is local or testing, so the live site answers 404). It lists every held catalog name by nursery with the store's Latin name, why it was held, the closest plants and a ready-to-paste `species_aliases.csv` line for each. `import:offerings` rebuilds `unmatched_names` on every run (keeping `first_seen`), so fixed names drop off; a name an alias fixes before the next import shows "matches … now".
 
-**Phase 4: Upkeep**
-- A link checker (scheduled command) that records HTTP status and redirects and flags nurseries whose store URL broke. Several URLs already redirect: buynctrees.com goes to Turbify, the Arkansas store link goes to mip.agri.arkansas.gov, and INForestryX.com goes to a dead site.
-- The Ionos cron runs the scheduler every 15 minutes, using `php8.4-cli` explicitly.
-- A seasonal refresh checklist: most stores open between July and October.
+**Phase 4: Upkeep (in progress, 2026-12-08)**
+- **Link checker** (`links:check`, weekly from the scheduler; `links:report` to view). Each nursery's store and info link goes through `PoliteClient::probe()`: our User-Agent, robots.txt, the usual pauses, any status returned, redirects followed one hop at a time so the final address is recorded. Results are in `link_checks`, one row per link.
+  - Outcomes: works, redirects, broken (error status or no connection), not checked (robots.txt said no or couldn't be read, or a certificate error that browsers may work around, as with Arkansas).
+  - A link broken 2 checks in a row gets a notice next to it on the nursery page and state cards. A new address in nurseries.csv starts over.
+  - Derek gets an email (`LINKS_NOTIFY_EMAIL`) only when something changes: newly flagged, working again, a new or changed redirect, newly not checkable. The first run reports every redirect and unchecked link at once.
+- **Scheduler:** one crontab line on the server runs `schedule:run` every 15 minutes with `php8.4-cli`.
+- **Upkeep checklist:** [docs/upkeep.md](docs/upkeep.md) (weekly link email, the monthly `catalog:fetch`, the July season change, occasional retries). Stores open at different times: Georgia and North Carolina in July; Kansas, Montana and Illinois in January or February.
+- **Server setup still to do (Derek):** create an Ionos mailbox, add `MAIL_*` and `LINKS_NOTIFY_EMAIL` to the server `.env`, run `config:cache`, run `links:check` once by hand, then add the crontab line.
 
 **Phase 5: Polish**
 - A US map on the home page, plus filters.

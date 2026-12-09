@@ -46,6 +46,24 @@ class Nursery extends Model
         return $this->belongsToMany(State::class, 'nursery_state', 'nursery_id', 'state_code', 'id', 'code');
     }
 
+    public function linkChecks(): HasMany
+    {
+        return $this->hasMany(LinkCheck::class);
+    }
+
+    /**
+     * The link checker's warning for this nursery's 'store' or 'info' link, if
+     * it has been broken several checks in a row (and nurseries.csv hasn't
+     * changed the address since). Load linkChecks first on lists.
+     */
+    public function brokenLink(string $kind): ?LinkCheck
+    {
+        $url = $kind === 'store' ? $this->store_url : $this->info_url;
+        $check = $this->linkChecks->firstWhere('kind', $kind);
+
+        return $check && $check->url === $url && $check->isFlagged() ? $check : null;
+    }
+
     public function offerings(): HasMany
     {
         return $this->hasMany(Offering::class);

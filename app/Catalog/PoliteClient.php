@@ -42,10 +42,7 @@ class PoliteClient
         $host = $parts['host'] ?? throw new FetchException("Not a web address: $url");
         $path = ($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
 
-        $robots = $this->robotsFor($parts['scheme'].'://'.$host);
-        if (! $robots->allows($path)) {
-            throw new FetchException("$host's robots.txt doesn't allow reading $path, so it was skipped.");
-        }
+        $robots = $this->allowedRobots($parts['scheme'].'://'.$host, $path);
 
         $cache = $this->cacheDir ? $this->cacheDir.'/'.sha1($url).'.json' : null;
         if ($cache && is_file($cache) && filemtime($cache) > time() - 86400) {
@@ -67,6 +64,21 @@ class PoliteClient
         return $response;
     }
 
+    /**
+     * One request for the link checker: robots.txt and the pause still apply,
+     * but any status comes back (no exception) and redirects aren't followed,
+     * so the caller can see each hop.
+     */
+    public function probe(string $url): Response
+    {
+        $parts = parse_url($url);
+        $host = $parts['host'] ?? throw new FetchException("Not a web address: $url");
+        $path = ($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
+        $robots = $this->allowedRobots(($parts['scheme'] ?? 'https').'://'.$host, $path);
+
+        return $this->send($host, $url, $robots->crawlDelay, followRedirects: false);
+    }
+
     public function json(string $url, array $query = []): array
     {
         $data = $this->get($url, $query)->json();
@@ -81,6 +93,17 @@ class PoliteClient
     public function html(string $url, array $query = [], ?string $charset = null): HTMLDocument
     {
         return HTMLDocument::createFromString($this->get($url, $query)->body(), LIBXML_NOERROR, $charset);
+    }
+
+    private function allowedRobots(string $origin, string $path): RobotsTxt
+    {
+        $robots = $this->robotsFor($origin);
+        if (! $robots->allows($path)) {
+            $host = parse_url($origin, PHP_URL_HOST);
+            throw new RobotsRefused("$host's robots.txt doesn't allow reading $path (or couldn't be read), so it was skipped.");
+        }
+
+        return $robots;
     }
 
     private function robotsFor(string $origin): RobotsTxt
@@ -99,7 +122,7 @@ class PoliteClient
         };
     }
 
-    private function send(string $host, string $url, ?float $crawlDelay): Response
+    private function send(string $host, string $url, ?float $crawlDelay, bool $followRedirects = true): Response
     {
         $delayMs = max(
             config('catalog.delay_ms'),
@@ -119,7 +142,7 @@ class PoliteClient
             return Http::withUserAgent(config('catalog.user_agent'))
                 ->timeout(config('catalog.timeout_seconds'))
                 // HTTP/2 where the site offers it: Shopify throttles HTTP/1.1 bots with 429s.
-                ->withOptions(['version' => 2.0])
+                ->withOptions(['version' => 2.0, 'allow_redirects' => $followRedirects])
                 ->get($url);
         } catch (ConnectionException $e) {
             throw new FetchException("Couldn't connect to $host: {$e->getMessage()}");

@@ -11,6 +11,7 @@
         <a href="{{ $nursery->store_url }}" rel="noopener" class="mt-4 inline-block rounded-md bg-green-800 px-4 py-2 font-medium text-white hover:bg-green-900">
             {{ $nursery->sales_mode === \App\Enums\SalesMode::OnlineStore ? 'Go to the store' : 'How to order' }}
         </a>
+        <x-link-warning :check="$nursery->brokenLink('store')" class="mt-2" />
     @endif
 
     <dl class="mt-6 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
@@ -54,7 +55,9 @@
         @if ($nursery->info_url)
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4">
                 <dt class="text-sm font-medium text-stone-600">More information</dt>
-                <dd class="sm:col-span-2 break-all"><a class="text-green-800 underline" href="{{ $nursery->info_url }}" rel="noopener">{{ $nursery->info_url }}</a></dd>
+                <dd class="sm:col-span-2 break-all"><a class="text-green-800 underline" href="{{ $nursery->info_url }}" rel="noopener">{{ $nursery->info_url }}</a>
+                    <x-link-warning :check="$nursery->brokenLink('info')" class="mt-1" />
+                </dd>
             </div>
         @endif
     </dl>
