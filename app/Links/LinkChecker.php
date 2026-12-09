@@ -18,6 +18,13 @@ class LinkChecker
 {
     private const MAX_REDIRECTS = 5;
 
+    /**
+     * Answers that say "not you" rather than "not here": firewalls send 403
+     * to bots (California's and New Hampshire's sites do) while visitors
+     * get the page, so they don't count as broken.
+     */
+    private const REFUSED = [401, 403, 429];
+
     public function __construct(private PoliteClient $http) {}
 
     /** @return array{outcome: LinkOutcome, status: ?int, final_url: ?string, detail: ?string} */
@@ -34,6 +41,9 @@ class LinkChecker
                     continue;
                 }
                 $status = $response->status();
+                if (in_array($status, self::REFUSED, true)) {
+                    return $this->result(LinkOutcome::Unchecked, $status, $current === $url ? null : $current, "HTTP $status: the site refused our check");
+                }
                 if ($status >= 400) {
                     return $this->result(LinkOutcome::Broken, $status, $current, "HTTP $status");
                 }

@@ -132,6 +132,15 @@ it("doesn't count a link it may not or can't check as broken", function () {
     Http::assertNotSent(fn (Request $r) => $r->url() === KS_STORE);
 });
 
+it("doesn't count a site that turns away bots as broken", function () {
+    fakeSites([KS_STORE => Http::response('Forbidden', 403), KS_INFO => Http::response('Slow down', 429)]);
+
+    checkLinks();
+
+    expect([ksCheck()->outcome, ksCheck()->status, ksCheck()->failures])->toBe([LinkOutcome::Unchecked, 403, 0])
+        ->and(ksCheck('info')->outcome)->toBe(LinkOutcome::Unchecked);
+});
+
 it('counts a site that refuses connections as broken', function () {
     fakeSites([KS_STORE => Http::failedConnection('cURL error 6: Could not resolve host'), KS_INFO => Http::response('ok')]);
 
