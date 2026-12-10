@@ -8,6 +8,9 @@
         @if ($description)
             <meta name="description" content="{{ $description }}">
         @endif
+        <link rel="icon" href="/favicon.ico" sizes="32x32">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
@@ -18,9 +21,12 @@
                     <a href="{{ route('home') }}" class="text-xl font-semibold tracking-tight hover:underline">{{ config('app.name') }}</a>
                     <p class="text-sm text-green-100">Tree and plant seedlings from state-run nurseries</p>
                 </div>
-                @unless (request()->routeIs('home', 'search'))
-                    <x-search-box :compact="true" class="sm:w-72" />
-                @endunless
+                <div class="flex items-center gap-4">
+                    <a href="{{ route('plants.index') }}" @class(['shrink-0 text-sm font-medium hover:underline', 'underline' => request()->routeIs('plants.index')])>All plants</a>
+                    @unless (request()->routeIs('home', 'search'))
+                        <x-search-box :compact="true" class="w-full sm:w-72" />
+                    @endunless
+                </div>
             </div>
         </header>
 

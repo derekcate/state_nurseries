@@ -2,6 +2,7 @@
     <h1 class="text-2xl font-semibold">Find seedlings from state tree nurseries</h1>
     <p class="mt-2 text-stone-700">Search for a plant to see which state nurseries sell it.</p>
     <x-search-box class="mt-4" />
+    <p class="mt-2 text-sm">Or <a class="text-green-800 underline" href="{{ route('plants.index') }}">browse all plants A to Z</a>.</p>
     <x-catalog-coverage class="mt-2" />
 
     <h2 class="mt-10 text-xl font-semibold">State by state</h2>

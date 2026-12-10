@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PlantType;
 use App\Models\Offering;
 use App\Models\Species;
 use App\Models\SpeciesAlias;
 use App\Support\SpeciesName;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PlantController extends Controller
@@ -52,6 +54,33 @@ class PlantController extends Controller
             'query' => $query,
             'tooShort' => $query !== '' && mb_strlen($term) < self::MIN_LENGTH,
             'species' => $species,
+        ]);
+    }
+
+    /** Every plant on at least one plant list, A to Z, optionally of one type. */
+    public function index(Request $request): View
+    {
+        $type = PlantType::tryFrom((string) $request->query('type', ''));
+
+        $plants = Species::query()
+            ->whereHas('offerings')
+            ->withCount(['offerings as nurseries_count' => fn ($q) => $q->select(DB::raw('count(distinct nursery_id)'))])
+            ->get()
+            ->sortBy('common_name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        $types = $plants->countBy(fn (Species $s) => $s->plant_type->value);
+        if ($type !== null) {
+            $plants = $plants->filter(fn (Species $s) => $s->plant_type === $type)->values();
+        }
+
+        return view('plants.index', [
+            'type' => $type,
+            // Only types that have plants, in the enum's order, with their counts.
+            'types' => collect(PlantType::cases())->filter(fn ($t) => $types->has($t->value))
+                ->mapWithKeys(fn ($t) => [$t->value => ['type' => $t, 'count' => $types[$t->value]]]),
+            'total' => $types->sum(),
+            'byLetter' => $plants->groupBy(fn (Species $s) => mb_strtoupper(mb_substr($s->common_name, 0, 1))),
         ]);
     }
 

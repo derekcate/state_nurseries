@@ -78,3 +78,34 @@ it('labels offerings from an older season', function () {
 it('returns 404 for an unknown plant', function () {
     $this->get('/plants/nope')->assertNotFound();
 });
+
+it('lists every plant on a plant list A to Z, linked to its page', function () {
+    $this->get('/plants')
+        ->assertOk()
+        ->assertSee('Plant lists are in for 3 of 30 state nurseries so far')
+        ->assertSee(route('plants.show', 'bur-oak'))
+        ->assertSee('Quercus macrocarpa')
+        ->assertSeeInOrder(['id="letter-B"', 'Bur oak', 'id="letter-E"', 'Eastern redcedar'], false)
+        ->assertDontSee('Western redcedar'); // on no plant list
+});
+
+it('counts the nurseries that sell each plant', function () {
+    $this->get('/plants?type=conifer')
+        ->assertOk()
+        ->assertSee('All plants: Conifers')
+        ->assertSeeInOrder(['aria-current="page"', 'Conifers (16)'], false)
+        ->assertSeeInOrder(['Loblolly pine', 'Pinus taeda', '2 nurseries'])
+        ->assertDontSee('Bur oak');
+});
+
+it('ignores an unknown plant type', function () {
+    $this->get('/plants?type=nope')->assertOk()->assertSee('Bur oak');
+});
+
+it('links every page to the plant list and the tree icon', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee(route('plants.index'))
+        ->assertSee('href="/favicon.svg"', false);
+    expect(file_exists(public_path('favicon.svg')) && filesize(public_path('favicon.ico')) > 0)->toBeTrue();
+});

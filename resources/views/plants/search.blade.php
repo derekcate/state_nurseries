@@ -1,6 +1,7 @@
 <x-layouts.app :title="$query !== '' ? 'Search: '.$query : 'Search plants'">
     <h1 class="text-2xl font-semibold">Search plants</h1>
     <x-search-box :value="$query" class="mt-4" />
+    <p class="mt-2 text-sm">Or <a class="text-green-800 underline" href="{{ route('plants.index') }}">browse all plants A to Z</a>.</p>
 
     @if ($tooShort)
         <p class="mt-6">Type at least two letters.</p>

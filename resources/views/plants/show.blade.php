@@ -7,7 +7,7 @@
 <x-layouts.app
     :title="'Where to buy '.$species->common_name.' seedlings'"
     :description="'State nurseries that sell '.$species->common_name.' ('.$species->scientific_name.') seedlings, with prices, stock type and season.'">
-    <nav class="text-sm"><a class="text-green-800 underline" href="{{ route('search') }}">Search plants</a></nav>
+    <nav class="text-sm"><a class="text-green-800 underline" href="{{ route('plants.index') }}">All plants</a> · <a class="text-green-800 underline" href="{{ route('search') }}">Search plants</a></nav>
     <h1 class="mt-2 text-2xl font-semibold">{{ Str::ucfirst($species->common_name) }}</h1>
     <p class="text-stone-600"><i>{{ $species->scientific_name }}</i> · {{ $species->plant_type->label() }}</p>
     @if ($otherNames->isNotEmpty())
