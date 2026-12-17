@@ -31,8 +31,30 @@ it('imports the real CSV files', function () {
 
     $mn = Nursery::where('slug', 'minnesota-state-forest-nursery')->first();
     expect($mn->sells_out_of_state)->toBeFalse()
-        ->and($mn->ships)->toBeNull()
+        ->and($mn->ships)->toBeTrue()
         ->and($mn->min_order)->toBe('300 seedlings');
+
+    $ny = Nursery::where('slug', 'new-york-saratoga-tree-nursery')->first();
+    expect($ny->sellsFor('VT'))->toBeTrue()
+        ->and($ny->sellsFor('OH'))->toBeFalse()
+        ->and($mn->sellsFor('WI'))->toBeFalse()
+        ->and(Nursery::where('slug', 'georgia-flint-river-nursery')->first()->sellsFor('AL'))->toBeNull()
+        ->and(Nursery::where('slug', 'maryland-ayton-state-tree-nursery')->first()->sellsFor('DE'))->toBeTrue();
+});
+
+it('rejects sells_to without sells_out_of_state', function () {
+    $dir = sys_get_temp_dir().'/sn-dir-'.uniqid();
+    mkdir($dir);
+    copy(base_path('data/states.csv'), "$dir/states.csv");
+    $csv = file_get_contents(base_path('data/nurseries.csv'));
+    file_put_contents("$dir/nurseries.csv", str_replace(',1,CT MA NJ NY PA VT,', ',,CT MA NJ NY PA VT,', $csv));
+
+    $this->artisan('import:directory', ['--dir' => $dir])
+        ->expectsOutputToContain('sells_to lists states, so sells_out_of_state must be 1.')
+        ->assertFailed();
+
+    array_map('unlink', glob("$dir/*"));
+    rmdir($dir);
 });
 
 it('can run again without duplicating anything', function () {

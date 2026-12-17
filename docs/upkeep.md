@@ -15,6 +15,8 @@ To fix a link, change `store_url` or `info_url` in `data/nurseries.csv`, commit 
 
 To see every result: `ssh jat-prod`, then `cd ~/derek/sn && php8.4-cli artisan links:report --all`. Without `--all` it lists only the problems.
 
+At 11:30 a second email brings last week's visit counts: page views by day, the most viewed pages, sites that sent visitors, and searches. "Searches that found no plant" is worth reading: a misspelling or another common name can be added to `data/species_aliases.csv`, and a plant you don't have yet may be one to add. For other periods: `php8.4-cli artisan stats:report --days=30`.
+
 ## Every month (on the laptop, around the 6th)
 
 1. `php artisan catalog:fetch --all`. Stores checked in the last 30 days are skipped, so running it twice does no harm.

@@ -13,6 +13,7 @@ Route::get('/search', [PlantController::class, 'search'])->name('search');
 Route::get('/plants', [PlantController::class, 'index'])->name('plants.index');
 Route::get('/plants/{species}', [PlantController::class, 'show'])->name('plants.show');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::view('/privacy', 'privacy')->name('privacy');
 
 // Data review pages. Visitors don't log in, so these exist only on the
 // laptop, where the data files are edited; production returns 404.

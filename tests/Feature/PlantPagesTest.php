@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Nursery;
 use App\Models\Offering;
 
 beforeEach(function () {
@@ -108,4 +109,40 @@ it('links every page to the plant list and the tree icon', function () {
         ->assertSee(route('plants.index'))
         ->assertSee('href="/favicon.svg"', false);
     expect(file_exists(public_path('favicon.svg')) && filesize(public_path('favicon.ico')) > 0)->toBeTrue();
+});
+
+it('hides nurseries that do not sell for the state you plant in', function () {
+    $this->get('/plants/eastern-redcedar?plant_in=virginia')
+        ->assertOk()
+        ->assertDontSee('Kansas Forest Service Tree Store') // ships to 12 states, not Virginia
+        ->assertSee('hidden by these filters')
+        ->assertSee('<option value="virginia" selected', false);
+
+    $this->get('/plants/eastern-redcedar?plant_in=nebraska')->assertOk()->assertSee('Kansas Forest Service Tree Store');
+});
+
+it('keeps a nursery that does not say, and tells the visitor to ask', function () {
+    Nursery::where('slug', 'texas-west-texas-nursery')->update(['sells_out_of_state' => null]);
+
+    $this->get('/plants/loblolly-pine?plant_in=ohio')
+        ->assertOk()
+        ->assertSee('West Texas Nursery')
+        ->assertSee("doesn't say whether it sells for planting in Ohio", false);
+});
+
+it('filters by stock type and shipping, on search results too', function () {
+    $this->get('/plants/loblolly-pine?stock=seed')
+        ->assertOk()
+        ->assertSee('No nursery on our lists matches these filters');
+
+    Nursery::where('slug', 'texas-west-texas-nursery')->update(['ships' => false]);
+    $this->get('/search?q=loblolly+pine&ships=1')
+        ->assertOk()
+        ->assertDontSee('West Texas Nursery')
+        ->assertSee('Virginia Department of Forestry Nurseries')
+        ->assertSee(route('plants.show', ['loblolly-pine', 'ships' => 1]), false);
+});
+
+it('ignores unknown filter values', function () {
+    $this->get('/plants/loblolly-pine?plant_in=atlantis&stock=tree')->assertOk()->assertSee('West Texas Nursery');
 });

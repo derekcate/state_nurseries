@@ -28,6 +28,7 @@ State Nurseries: a public Laravel site indexing US state-run tree nurseries, sea
   - It needs `import:species` loaded locally to report unmatched names.
 - `php artisan usda:fetch [SYMBOL...]`: read USDA PLANTS (native status, growth habit, states) into `data/usda_plants.csv`, and warn when a symbol's USDA name differs from species.csv. Laptop only; run it after adding species, then `import:species`.
 - `php artisan links:check [slug...]`: check nurseries' store and info links and email changes to `LINKS_NOTIFY_EMAIL`. The server runs it weekly; `links:report [--all]` shows the results. Claude runs it locally only with slugs other than Maryland's and Missouri's.
+- `php artisan stats:report [--days=N] [--email]`: visit counts (daily totals only, see `/privacy`). The server emails it Mondays.
 - [docs/upkeep.md](docs/upkeep.md): the weekly, monthly and seasonal upkeep steps.
 - `php artisan test`: full test suite (runs on the MySQL database `state_nurseries_test`). Run it before every commit and deploy.
 - `vendor/bin/pint`: code formatting.
@@ -41,8 +42,8 @@ State Nurseries: a public Laravel site indexing US state-run tree nurseries, sea
 - Live at https://statenurseries.cateenterprises.com (first deployed 2026-12-07). App folder `~/derek/sn`; document root `/derek/sn/public`. Database is MariaDB 11.8 (`DB_CONNECTION=mariadb`), `QUEUE_CONNECTION=sync`.
 - Deploy with `./deploy.sh` from the laptop: tests, build, upload `public/build`, `git pull`, composer install, migrate, `import:directory`, caches. It needs `main` committed and pushed. It reaches the server through the SSH nickname `jat-prod` (same Ionos account as job_application_tracker).
 - The server pulls from GitHub with a read-only deploy key (`~/.ssh/sn_deploy`, SSH nickname `github-sn` on the server).
-- Scheduler: one crontab line on the server, `*/15 * * * * cd ~/derek/sn && php8.4-cli artisan schedule:run >> /dev/null 2>&1`. Tasks are in `routes/console.php` (`links:check` Mondays 11:00 UTC) and must fall on a quarter hour.
-- Mail: the server `.env` has the `MAIL_*` settings for an Ionos mailbox, and `LINKS_NOTIFY_EMAIL` (Derek's address for the link-check email).
+- Scheduler: one crontab line on the server, `*/15 * * * * cd ~/derek/sn && php8.4-cli artisan schedule:run >> /dev/null 2>&1`. Tasks are in `routes/console.php` (`links:check` Mondays 11:00 UTC, `stats:report --email` Mondays 11:30) and must fall on a quarter hour.
+- Mail: the server `.env` has the `MAIL_*` settings for an Ionos mailbox, and `LINKS_NOTIFY_EMAIL` (Derek's address for the link-check email; the visit email goes there too unless `STATS_NOTIFY_EMAIL` is set).
 - Config is cached in production: after editing the server `.env`, run `php8.4-cli artisan config:cache` in `~/derek/sn`, or the change is ignored.
 
 Same account and conventions as `~/git/job_application_tracker` (see its CLAUDE.md): over SSH, plain `php` is PHP 4.4.9, so always use `php8.4-cli`, including in cron and scripts; Composer is `php8.4-cli ~/bin/composer.phar`; there is no Node on the server, so build assets locally and rsync `public/build`; `public/.htaccess` needs `RewriteBase /`; code arrives by `git pull` with a read-only deploy key.
@@ -50,6 +51,7 @@ Same account and conventions as `~/git/job_application_tracker` (see its CLAUDE.
 ## Data conventions
 - Plant names are compared only through `App\Support\SpeciesName::normalize()`, on both aliases and search terms. A name shared by two species ("red cedar") is never guessed.
 - Pages show `offerings.checked_on` (set in the CSV by whoever checked the catalog), never `imported_at`, which changes on every deploy.
+- Visit counts are daily totals only. Never store IP addresses, cookies, User-Agents or anything that ties page views together; `/privacy` promises this.
 - Plant lists cover only some nurseries. Pages that list sellers must keep the "Plant lists are in for N of 30" note (`<x-catalog-coverage>`).
 
 ## Importers

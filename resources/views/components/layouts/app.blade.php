@@ -37,6 +37,7 @@
         <footer class="border-t border-stone-200 bg-white text-sm text-stone-600">
             <div class="mx-auto max-w-4xl space-y-2 px-4 py-6">
                 <p>This site is not affiliated with any state agency. Ordering rules, prices and stock change every season: check with the nursery before you order.</p>
+                <p><a class="text-green-800 underline" href="{{ route('privacy') }}">Privacy</a>: no cookies, no tracking, just daily page counts.</p>
                 @if (config('site.corrections_email'))
                     <p>See something out of date? <a class="text-green-800 underline" href="mailto:{{ config('site.corrections_email') }}?subject={{ rawurlencode('Correction for '.config('app.name')) }}">Report a correction</a>.</p>
                 @endif

@@ -66,6 +66,7 @@ class ImportDirectory extends Command
                     'email' => $row['email'],
                     'eligibility' => $row['eligibility'],
                     'sells_out_of_state' => $this->bool($row['sells_out_of_state']),
+                    'sells_to' => $this->codes($row['sells_to'] ?? null) ? implode(' ', $this->codes($row['sells_to'])) : null,
                     'ships' => $this->bool($row['ships']),
                     'conservation_only' => $this->bool($row['conservation_only']),
                     'min_order' => $row['min_order'],
@@ -138,10 +139,15 @@ class ImportDirectory extends Command
             if ($row['last_verified'] !== null && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $row['last_verified'])) {
                 throw new RuntimeException("$where: last_verified must look like 2026-12-05.");
             }
-            foreach ($this->codes($row['also_serves']) as $code) {
-                if (! in_array($code, $stateCodes, true)) {
-                    throw new RuntimeException("$where: also_serves '$code' isn't in states.csv.");
+            foreach (['also_serves', 'sells_to'] as $column) {
+                foreach ($this->codes($row[$column] ?? null) as $code) {
+                    if (! in_array($code, $stateCodes, true)) {
+                        throw new RuntimeException("$where: $column '$code' isn't in states.csv.");
+                    }
                 }
+            }
+            if (($row['sells_to'] ?? null) !== null && $row['sells_out_of_state'] !== '1') {
+                throw new RuntimeException("$where: sells_to lists states, so sells_out_of_state must be 1.");
             }
         }
     }

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'state_code', 'slug', 'name', 'operator', 'operator_type', 'sales_mode',
     'store_url', 'info_url', 'phone', 'email', 'eligibility',
-    'sells_out_of_state', 'ships', 'conservation_only', 'min_order',
+    'sells_out_of_state', 'sells_to', 'ships', 'conservation_only', 'min_order',
     'ordering_season', 'notes', 'last_verified',
 ])]
 class Nursery extends Model
@@ -74,6 +74,25 @@ class Nursery extends Model
      *
      * @return list<string>
      */
+    /**
+     * Can someone planting in this state buy here? true, false, or null when
+     * the nursery doesn't say (the visitor should ask).
+     */
+    public function sellsFor(string $stateCode): ?bool
+    {
+        if ($stateCode === $this->state_code || $this->alsoServes->contains('code', $stateCode)) {
+            return true;
+        }
+        if ($this->sells_out_of_state === false) {
+            return false;
+        }
+        if ($this->sells_to) {
+            return in_array($stateCode, explode(' ', $this->sells_to), true);
+        }
+
+        return $this->sells_out_of_state;
+    }
+
     public function badges(): array
     {
         $badges = [];
@@ -81,7 +100,7 @@ class Nursery extends Model
             $badges[] = 'In-state buyers only';
         }
         if ($this->sells_out_of_state === true) {
-            $badges[] = 'Sells out of state';
+            $badges[] = $this->sells_to ? 'Sells to '.str_replace(' ', ', ', $this->sells_to) : 'Sells out of state';
         }
         if ($this->conservation_only) {
             $badges[] = 'Conservation use only';

@@ -81,3 +81,30 @@ Researched December 2026. All 50 states are listed below. `../data/nurseries.csv
 - **Nebraska, South Dakota**: district programs, not state nurseries. Big Sioux Nursery is private.
 - **Kansas**: the old `kansasforests.org/conservation_trees/` link now returns 404.
 - **Delaware**: buys through Maryland's nursery.
+
+## Buyer rules and shipping (checked 2026-12-17)
+
+Read from each nursery's own pages, for the "Where will you plant?" and "Ships to you" filters. Maryland and Missouri were not fetched (robots.txt); Wisconsin's store and New Hampshire's site refuse bots, so Wisconsin's DNR pages were used and New Hampshire is unknown.
+
+| Nursery | Out of state | Ships | Source and wording |
+|---|---|---|---|
+| Kansas | Ships to 12 states only | Yes, UPS | Store "Shipping Area" page lists AR, CO, IA, KS, MN, MO, NE, ND, OK, SD, TX, WY. "There are no restrictions on the purchaser such as ... in-state versus out-of-state." Not for landscaping or resale. |
+| New York (Saratoga) | NY and bordering states | Yes, FedEx | "The annual seedling sale is for New York residents and residents of bordering states." Phone orders only. |
+| Minnesota | No | Yes | "Seedlings available through the nursery may only be planted in Minnesota." Home delivery or drop points. |
+| Indiana | No | Yes, FedEx | "By submitting an order, you agree to plant the seedlings in Indiana and not resell the seedlings." |
+| New Mexico | No | Yes ($50 per lot) | "must be used for conservation plantings within New Mexico." |
+| Wisconsin | No | Yes (optional) | "Individuals or groups who own land in Wisconsin may purchase DNR seedlings." |
+| Hawaii | No | No, pickup | Orders "must be paid for and picked up". Online form for Maui and Hawaiʻi Island. |
+| North Carolina | Yes | Yes, UPS | Store banner: out-of-state orders accepted from October 1, 2026. |
+| Tennessee | Yes (continental US) | Yes, FedEx | "The Store does not ship product to locations outside of the continental United States." |
+| West Texas | Yes (continental US) | Yes, FedEx | "we can deliver your seedlings straight to your doorstep, if you live within the continental U.S." |
+| Virginia | Yes | Yes, UPS | "out of state orders ship on Monday only". |
+| Washington | Yes | Yes, UPS | "Please inquire for out-of-state shipment charges." |
+| Iowa | Yes | Yes | From the original research (its site answered 403 this time). |
+| Illinois | Not stated | Yes, UPS | Bareroot up to 500 ships; larger orders and potted stock are picked up. |
+| Idaho, Montana, Colorado | Not stated | Yes | Idaho: "select either Shipping Date, or Pick Up Week". Colorado: UPS, no PO boxes. |
+| Oklahoma | Not stated | Yes, FedEx | Bareroot only; "for conservation purposes only". |
+| Kentucky | Not stated ("available to Kentucky landowners") | Yes | "shipped to individuals from January through April". |
+| Ohio | Not stated | No | "Shipping is not currently available." |
+| Florida | Not stated | No | Pickup at the nursery or delivery to Florida Forest Service locations. |
+| Arkansas, Georgia, California, Nevada, New Jersey, North Dakota | Not stated | Not stated | No rule found; California's page refuses bots (403), New Jersey's returned no content, North Dakota's catalog PDF was too large to read. |

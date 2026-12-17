@@ -1,4 +1,4 @@
-@props(['offerings'])
+@props(['offerings', 'plantIn' => null])
 <div {{ $attributes->class(['space-y-3']) }}>
     @foreach ($offerings->groupBy('nursery_id') as $rows)
         @php $nursery = $rows->first()->nursery; @endphp
@@ -8,6 +8,9 @@
                 <span class="whitespace-nowrap font-normal text-stone-600">· {{ $nursery->state->name }}</span>
             </h3>
             <x-badges :nursery="$nursery" />
+            @if ($plantIn && $nursery->sellsFor($plantIn->code) === null)
+                <p class="mt-2 text-sm text-amber-900">This nursery doesn't say whether it sells for planting in {{ $plantIn->name }}. Ask before you order.</p>
+            @endif
             <ul class="mt-3 divide-y divide-stone-100 text-sm">
                 @foreach ($rows as $offering)
                     <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">

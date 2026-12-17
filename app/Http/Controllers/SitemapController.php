@@ -12,7 +12,7 @@ class SitemapController extends Controller
 {
     public function __invoke(): Response
     {
-        $urls = collect([route('home'), route('plants.index')])
+        $urls = collect([route('home'), route('plants.index'), route('privacy')])
             ->merge(State::orderBy('name')->get()->map(fn ($s) => route('states.show', $s)))
             ->merge(Nursery::orderBy('slug')->get()->map(fn ($n) => route('nurseries.show', $n)))
             ->merge(Species::whereHas('offerings')->orderBy('slug')->get()->map(fn ($s) => route('plants.show', $s)));

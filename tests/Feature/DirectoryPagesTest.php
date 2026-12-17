@@ -53,7 +53,8 @@ it('shows nursery details', function () {
         ->assertSee('Order by form or phone')
         ->assertSee('How to order')
         ->assertSee('tel:5185871120', false)
-        ->assertSee('Last verified December 5, 2026');
+        ->assertSee('Last verified December 17, 2026')
+        ->assertSee('Sells to CT, MA, NJ, NY, PA, VT');
 });
 
 it('lists the other states a nursery serves', function () {

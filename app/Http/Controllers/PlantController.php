@@ -7,6 +7,7 @@ use App\Models\Offering;
 use App\Models\Species;
 use App\Models\SpeciesAlias;
 use App\Models\State;
+use App\Support\PlantFilters;
 use App\Support\SpeciesName;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -47,11 +48,25 @@ class PlantController extends Controller
                 ->take(self::MAX_RESULTS)
                 ->values();
 
-            $species->load(['offerings' => fn ($q) => $q->with('nursery.state')]);
+            $species->load(['offerings' => fn ($q) => $q->with('nursery.state', 'nursery.alsoServes')]);
             $species->each(fn (Species $s) => $s->setRelation('offerings', $this->latestPerNursery($s->offerings)));
         }
 
+        $filters = PlantFilters::fromRequest($request);
+        $hidden = 0;
+        foreach ($species as $s) {
+            $all = $s->offerings;
+            $s->setRelation('offerings', $filters->apply($all));
+            $hidden += $all->pluck('nursery_id')->unique()->count() - $s->offerings->pluck('nursery_id')->unique()->count();
+        }
+
+        if (mb_strlen($term) >= self::MIN_LENGTH) {
+            $request->attributes->set('search_results', $species->count()); // for the visit counts
+        }
+
         return view('plants.search', [
+            'filters' => $filters,
+            'hidden' => $hidden,
             'query' => $query,
             'tooShort' => $query !== '' && mb_strlen($term) < self::MIN_LENGTH,
             'species' => $species,
@@ -85,12 +100,17 @@ class PlantController extends Controller
         ]);
     }
 
-    public function show(Species $species): View
+    public function show(Request $request, Species $species): View
     {
-        $species->load(['aliases', 'offerings' => fn ($q) => $q->with('nursery.state')]);
-        $species->setRelation('offerings', $this->latestPerNursery($species->offerings));
+        $species->load(['aliases', 'offerings' => fn ($q) => $q->with('nursery.state', 'nursery.alsoServes')]);
+        $all = $this->latestPerNursery($species->offerings);
+        $filters = PlantFilters::fromRequest($request);
+        $species->setRelation('offerings', $filters->apply($all));
 
         return view('plants.show', [
+            'filters' => $filters,
+            'hidden' => $all->pluck('nursery_id')->unique()->count() - $species->offerings->pluck('nursery_id')->unique()->count(),
+            'sellerCount' => $all->pluck('nursery_id')->unique()->count(),
             'species' => $species,
             'growsIn' => State::whereIn('code', $species->usdaStateCodes())->orderBy('name')->get(),
         ]);

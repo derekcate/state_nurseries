@@ -24,6 +24,8 @@ Live address (planned): https://statenurseries.cateenterprises.com
 ## TODO
 
 - **Missouri reader (Derek, when convenient):** follow the "next page" link instead of the five fixed list pages, so a sixth page isn't missed; skip plants with no order link.
+- **Maryland's buyer rules (Derek):** does it sell for planting outside Maryland (and Delaware, which it serves)? Set `sells_out_of_state` (and `sells_to` if it lists states) in `data/nurseries.csv`.
+- **Buyer rules still unknown:** Arkansas, Georgia, California, Nevada, New Jersey, North Dakota and New Hampshire (ships and out of state), and the out-of-state rule for Florida, Idaho, Illinois, Kentucky, Montana, Ohio, Oklahoma and Colorado. Their pages don't say; a phone call or email would settle it.
 - **Arkansas and Kentucky:** robots.txt still answered 503 and 502 on 2026-12-17 (third try). Retry now and then; if it never works, the plant lists could be entered by hand from what Derek sees in his browser.
 
 ## Decisions (2026-12-05)
@@ -71,7 +73,9 @@ nursery          id, state_code -> state, name, slug, operator,
                  sales_mode (online_store | form_phone),
                  store_url, info_url, phone, email,
                  eligibility TEXT            -- "Must be planted in Minnesota", "Must own 1+ acre in NM"
-                 sells_out_of_state BOOL NULL, ships BOOL NULL,
+                 sells_out_of_state BOOL NULL, -- may it be planted outside the state? NULL: the nursery doesn't say
+                 sells_to VARCHAR NULL       -- "CT MA NJ NY PA VT" when it sells to a list of states only
+                 ships BOOL NULL,
                  conservation_only BOOL NULL,
                  min_order VARCHAR NULL      -- "300 seedlings", "$100"
                  ordering_season VARCHAR, notes TEXT, last_verified DATE
@@ -213,11 +217,11 @@ Get Derek's confirmation before starting each phase.
 - **Server setup (done by Derek, 2026-12-08):** Ionos mailbox, `MAIL_*` and `LINKS_NOTIFY_EMAIL` in the server `.env`, `config:cache`, a first `links:check` by hand, and the crontab line.
 
 **Phase 5: Polish (in progress, 2026-12-17).** Derek approved all five parts, in this order:
-1. **Plant pages for search engines.** `usda:fetch` (laptop only) reads USDA PLANTS for each symbol into `data/usda_plants.csv`: USDA's name (warns if it differs from species.csv), native status, growth habit and the states it grows in. `import:species` loads it. Plant pages get a one-line summary ("a tree, native to the lower 48 states"), a "Where it grows" list linked to state pages, and a meta description. `/sitemap.xml` lists every page; `robots.txt` points to it.
-2. **Filters** on search results and plant pages: state, "sells to out-of-state buyers", stock type.
-3. **US map** on the home page.
-4. **Conservation-district sales** for states with no state nursery (Nebraska NRDs, South Dakota and Wyoming districts first). Needs research and an `operator_type` of `conservation_district`.
-5. **Visit counts and a privacy page:** count page views without cookies or stored IP addresses, viewable only by Derek.
+1. **Plant pages for search engines (done 2026-12-17).** `usda:fetch` (laptop only) reads USDA PLANTS for each symbol into `data/usda_plants.csv`: USDA's name (warns if it differs from species.csv), native status, growth habit and the states it grows in. `import:species` loads it. Plant pages get a one-line summary ("a tree, native to the lower 48 states"), a "Where it grows" list linked to state pages, and a meta description. `/sitemap.xml` lists every page; `robots.txt` points to it.
+2. **Filters (done 2026-12-17)** on plant pages and search results: "Where will you plant?" (a state), stock type, "Ships to you". The query string carries them (`?plant_in=ohio&stock=bareroot&ships=1`), so there are no cookies. `Nursery::sellsFor()` answers yes, no or unknown; unknown nurseries stay listed with "Ask before you order". Buyer rules for 26 nurseries were researched on 2026-12-17 (sources in the research notes); Maryland's out-of-state rule is Derek's to check.
+3. **US map (done 2026-12-17)** on the home page: a tile map, one square per state, colored by status.
+4. **Conservation-district sales** for states with no state nursery (Nebraska NRDs, South Dakota and Wyoming districts first). Needs research; `operator_type` already has `district`.
+5. **Visit counts and a privacy page (done 2026-12-17).** The `CountVisit` middleware adds to daily totals in `visit_counts`: pages, referring sites, search terms and searches that found nothing. No IP addresses, cookies or browser details; bots aren't counted. `stats:report` prints the past week; the scheduler emails it Mondays at 11:30 UTC to `STATS_NOTIFY_EMAIL` (or `LINKS_NOTIFY_EMAIL`). Totals older than 400 days are deleted. `/privacy` explains it, linked from the footer.
 
 ## Open questions
 
