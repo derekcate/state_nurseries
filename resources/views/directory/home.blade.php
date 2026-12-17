@@ -12,6 +12,8 @@
         Pick a state to see where to buy.
     </p>
 
+    <x-us-map :states="$states" class="mt-6" />
+
     <ul class="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
         @foreach ($states as $state)
             <li>

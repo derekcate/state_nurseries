@@ -3,6 +3,7 @@
 use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\PlantController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DirectoryController::class, 'home'])->name('home');
@@ -11,6 +12,7 @@ Route::get('/nurseries/{nursery}', [DirectoryController::class, 'nursery'])->nam
 Route::get('/search', [PlantController::class, 'search'])->name('search');
 Route::get('/plants', [PlantController::class, 'index'])->name('plants.index');
 Route::get('/plants/{species}', [PlantController::class, 'show'])->name('plants.show');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Data review pages. Visitors don't log in, so these exist only on the
 // laptop, where the data files are edited; production returns 404.

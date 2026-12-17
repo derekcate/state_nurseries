@@ -193,7 +193,7 @@ Elymus trachycaulus,slender wheatgrass,ELTR7,grass
 Rhus glabra,smooth sumac,RHGL,shrub
 Viburnum recognitum,southern arrowwood,VIRE7,shrub
 Catalpa bignonioides,southern catalpa,CABI8,hardwood
-Malus angustifolia,southern crabapple,MAAN,hardwood
+Malus angustifolia,southern crabapple,MAAN3,hardwood
 Quercus falcata,southern red oak,QUFA,hardwood
 Pinus strobiformis,southwestern white pine,PIST3,conifer
 Rhus typhina,staghorn sumac,RHTY,shrub
@@ -232,6 +232,6 @@ Prunus species,wild plum,,shrub
 Quercus phellos,willow oak,QUPH,hardwood
 Ulmus alata,winged elm,ULAL,hardwood
 Rosa woodsii,Woods' rose,ROWO,shrub
-Hibiscus lasiocarpos,woolly rose mallow,,forb
+Hibiscus lasiocarpos,woolly rose mallow,HIMOL,forb
 Artemisia tridentata ssp. wyomingensis,Wyoming big sagebrush,ARTRW8,shrub
 Aesculus flava,yellow buckeye,AEFL,hardwood

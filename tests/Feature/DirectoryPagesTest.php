@@ -12,6 +12,16 @@ it('lists all 50 states on the home page', function () {
         ->assertSee(route('states.show', 'north-carolina'));
 });
 
+it('shows a map with a tile for every state, colored by status', function () {
+    $html = $this->get('/')->assertOk()->assertSee('aria-label="Map of states"', false)->getContent();
+
+    preg_match('/<nav aria-label="Map of states".*?<\/nav>/s', $html, $map);
+    expect(substr_count($map[0], 'aria-label="') - 1)->toBe(50)
+        ->and($map[0])->toContain('aria-label="Minnesota: State nursery"')
+        ->and($map[0])->toContain('aria-label="Delaware: State-linked option"')
+        ->and($map[0])->toContain('aria-label="Alabama: No state nursery"');
+});
+
 it('shows the nursery on a state page', function () {
     $this->get('/states/minnesota')
         ->assertOk()

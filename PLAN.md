@@ -16,8 +16,15 @@ Live address (planned): https://statenurseries.cateenterprises.com
 - **Done:** Plan review (2026-12-05). Decisions are recorded in the next section.
 - **Done: Phase 1 (2026-12-07).** Live at https://statenurseries.cateenterprises.com: the home page, a page for each state and each nursery, loaded from the CSVs by `import:directory` and deployed with `./deploy.sh`.
 - **Phase 2 done and deployed (2026-12-07):** 129 species and 386 aliases (USDA PLANTS names and symbols), plant lists for Kansas, West Texas and Virginia (142 listings, all matched), search at `/search`, and a page per plant at `/plants/<slug>`. The "loblolly pine" search works.
-- **Phase 3 in progress (2026-12-08):** `catalog:fetch` reads store sites and writes the plant-list CSVs. Readers for 15 nurseries (Georgia, Idaho, Illinois, Iowa, Kansas, Maryland, Minnesota, Missouri, Montana, North Carolina, Ohio, Oklahoma, Tennessee, West Texas, Virginia): 869 listings.
-- **Next:** finish the Phase 4 server setup (mailbox, `.env`, crontab).
+- **Phase 3 done (2026-12-08):** `catalog:fetch` reads store sites and writes the plant-list CSVs. Readers for 15 nurseries (Georgia, Idaho, Illinois, Iowa, Kansas, Maryland, Minnesota, Missouri, Montana, North Carolina, Ohio, Oklahoma, Tennessee, West Texas, Virginia): 869 listings.
+- **Phase 4 done (2026-12-14):** weekly link check with email and visitor notices, the server scheduler, and the upkeep checklist. The first scheduled run (Monday 2026-12-14) emailed as expected.
+- **Added 2026-12-10:** the All plants page (`/plants`, A to Z with type filters) and a tree favicon.
+- **Phase 5 in progress (started 2026-12-17).**
+
+## TODO
+
+- **Missouri reader (Derek, when convenient):** follow the "next page" link instead of the five fixed list pages, so a sixth page isn't missed; skip plants with no order link.
+- **Arkansas and Kentucky:** robots.txt still answered 503 and 502 on 2026-12-17 (third try). Retry now and then; if it never works, the plant lists could be entered by hand from what Derek sees in his browser.
 
 ## Decisions (2026-12-05)
 
@@ -191,26 +198,26 @@ Get Derek's confirmation before starting each phase.
 - **Price tiers** (Georgia, Minnesota) become one listing per tier, with `size_or_age` like "100 to 999". Prices keep a third decimal when a store uses one (Georgia's bulk pines; migration `widen_offerings_price_to_three_decimals`).
 - **Hybrid oak** (`Quercus hybrids`) joined the hybrids for Idaho's bur-English and bur-Gambel oaks (2026-12-08).
 - **Not readable:** Maryland, Missouri, Wisconsin, New Hampshire, Arkansas, Kentucky and Florida for now. Reasons are in `config/catalog.php`.
-- **To do:**
-  - Retry Arkansas and Kentucky (their robots.txt still answered 503 and 502 on 2026-12-08).
+- **Notes:**
   - Maryland and Missouri: Derek writes these readers, from starter files and [docs/writing-a-reader.md](docs/writing-a-reader.md). **Maryland is done** (2026-12-08, Derek): three category pages, names, prices and descriptions paired by order, Latin name and size from the "*Latin* | 1-year seedlings" line, a plant listed on two pages kept once. **Missouri is done** (2026-12-08, Derek): the store is on mdc12.mdc.mo.gov (no robots.txt there; 10 s between requests, matching mdc.mo.gov's Crawl-delay). Five list pages, then each plant's order page for its price tiers (10, 25 to 75, 100 or more; at least 10, then multiples of 25). Mixes are skipped.
-  - Check the USDA symbols for beach plum, Chickasaw plum, possumhaw, southern crabapple and blackhaw, and look up woolly rose mallow's (added from memory on 2026-12-08 while USDA's API answered 500).
+  - USDA symbols added from memory on 2026-12-08 were checked on 2026-12-17: southern crabapple was wrong (MAAN, now MAAN3) and woolly rose mallow got HIMOL. `usda:fetch` now checks every symbol against USDA's name.
 - **Review page** (`/review/unmatched`, laptop only: the route exists only when `APP_ENV` is local or testing, so the live site answers 404). It lists every held catalog name by nursery with the store's Latin name, why it was held, the closest plants and a ready-to-paste `species_aliases.csv` line for each. `import:offerings` rebuilds `unmatched_names` on every run (keeping `first_seen`), so fixed names drop off; a name an alias fixes before the next import shows "matches … now".
 
-**Phase 4: Upkeep (in progress, 2026-12-08)**
+**Phase 4: Upkeep (done, 2026-12-14)**
 - **Link checker** (`links:check`, weekly from the scheduler; `links:report` to view). Each nursery's store and info link goes through `PoliteClient::probe()`: our User-Agent, robots.txt, the usual pauses, any status returned, redirects followed one hop at a time so the final address is recorded. Results are in `link_checks`, one row per link.
-  - Outcomes: works, redirects, broken (error status or no connection), not checked (robots.txt said no or couldn't be read, or a certificate error that browsers may work around, as with Arkansas).
+  - Outcomes: works, redirects, broken (error status or no connection), not checked (robots.txt said no or couldn't be read; the site answered 401, 403 or 429, which firewalls send to bots, as California's and New Hampshire's do; or a certificate error that browsers may work around, as with Arkansas).
   - A link broken 2 checks in a row gets a notice next to it on the nursery page and state cards. A new address in nurseries.csv starts over.
   - Derek gets an email (`LINKS_NOTIFY_EMAIL`) only when something changes: newly flagged, working again, a new or changed redirect, newly not checkable. The first run reports every redirect and unchecked link at once.
 - **Scheduler:** one crontab line on the server runs `schedule:run` every 15 minutes with `php8.4-cli`.
 - **Upkeep checklist:** [docs/upkeep.md](docs/upkeep.md) (weekly link email, the monthly `catalog:fetch`, the July season change, occasional retries). Stores open at different times: Georgia and North Carolina in July; Kansas, Montana and Illinois in January or February.
-- **Server setup still to do (Derek):** create an Ionos mailbox, add `MAIL_*` and `LINKS_NOTIFY_EMAIL` to the server `.env`, run `config:cache`, run `links:check` once by hand, then add the crontab line.
+- **Server setup (done by Derek, 2026-12-08):** Ionos mailbox, `MAIL_*` and `LINKS_NOTIFY_EMAIL` in the server `.env`, `config:cache`, a first `links:check` by hand, and the crontab line.
 
-**Phase 5: Polish**
-- A US map on the home page, plus filters.
-- Species pages with a short description and native range. These matter for SEO, because "where to buy loblolly pine seedlings" is the query people actually type. Add a sitemap and descriptive page titles.
-- Optional: list conservation-district sales for states with no nursery.
-- If analytics are added, add a privacy page.
+**Phase 5: Polish (in progress, 2026-12-17).** Derek approved all five parts, in this order:
+1. **Plant pages for search engines.** `usda:fetch` (laptop only) reads USDA PLANTS for each symbol into `data/usda_plants.csv`: USDA's name (warns if it differs from species.csv), native status, growth habit and the states it grows in. `import:species` loads it. Plant pages get a one-line summary ("a tree, native to the lower 48 states"), a "Where it grows" list linked to state pages, and a meta description. `/sitemap.xml` lists every page; `robots.txt` points to it.
+2. **Filters** on search results and plant pages: state, "sells to out-of-state buyers", stock type.
+3. **US map** on the home page.
+4. **Conservation-district sales** for states with no state nursery (Nebraska NRDs, South Dakota and Wyoming districts first). Needs research and an `operator_type` of `conservation_district`.
+5. **Visit counts and a privacy page:** count page views without cookies or stored IP addresses, viewable only by Derek.
 
 ## Open questions
 

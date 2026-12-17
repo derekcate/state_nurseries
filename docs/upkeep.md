@@ -33,4 +33,4 @@ Seasons run July to June. From July 1, `catalog:fetch` writes to a new folder, `
 ## Now and then
 
 - **Stores we can't read yet** (`config/catalog.php` explains each one): retry Arkansas and Kentucky, whose robots.txt answered with server errors. Florida needs a different approach, because its prices load by script.
-- **USDA symbols** added while USDA's site was down are listed in PLAN.md. Check them on plants.usda.gov once it's back.
+- **USDA data:** after adding species, run `php artisan usda:fetch SYMBOL...` for the new symbols (or with none, for all, about 12 minutes), read its warnings about names that differ from species.csv, then `import:species`, `git diff data/`, commit and deploy.

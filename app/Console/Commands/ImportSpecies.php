@@ -20,6 +20,9 @@ use RuntimeException;
  * aliases; species_aliases.csv adds the rest (other common names, older
  * scientific names, catalog spellings). Aliases are rebuilt from scratch each
  * run. Species dropped from the CSV are removed unless offerings still use them.
+ *
+ * data/usda_plants.csv (written by usda:fetch), if present, adds USDA's
+ * native status, growth habit and states to each species by symbol.
  */
 class ImportSpecies extends Command
 {
@@ -34,6 +37,9 @@ class ImportSpecies extends Command
         try {
             $species = CsvFile::read("$dir/species.csv", ['scientific_name', 'common_name', 'usda_symbol', 'plant_type']);
             $aliases = CsvFile::read("$dir/species_aliases.csv", ['scientific_name', 'name', 'kind']);
+            $usda = is_file("$dir/usda_plants.csv")
+                ? collect(CsvFile::read("$dir/usda_plants.csv", FetchUsda::COLUMNS))->keyBy('usda_symbol')
+                : collect();
             $this->validate($species, $aliases);
         } catch (RuntimeException $e) {
             $this->error($e->getMessage());
@@ -42,13 +48,16 @@ class ImportSpecies extends Command
             return self::FAILURE;
         }
 
-        [$aliasCount, $kept] = DB::transaction(function () use ($species, $aliases) {
+        [$aliasCount, $kept] = DB::transaction(function () use ($species, $aliases, $usda) {
             $ids = [];
             foreach ($species as $row) {
                 $model = Species::updateOrCreate(['scientific_name' => $row['scientific_name']], [
                     'common_name' => $row['common_name'],
                     'slug' => Str::slug($row['common_name']),
                     'usda_symbol' => $row['usda_symbol'],
+                    'usda_native' => $usda[$row['usda_symbol']]['native'] ?? null,
+                    'usda_growth' => $usda[$row['usda_symbol']]['growth_habits'] ?? null,
+                    'usda_states' => $usda[$row['usda_symbol']]['states'] ?? null,
                     'plant_type' => $row['plant_type'],
                 ]);
                 $ids[$row['scientific_name']] = $model->id;

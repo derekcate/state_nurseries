@@ -6,6 +6,7 @@ use App\Enums\PlantType;
 use App\Models\Offering;
 use App\Models\Species;
 use App\Models\SpeciesAlias;
+use App\Models\State;
 use App\Support\SpeciesName;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -89,7 +90,10 @@ class PlantController extends Controller
         $species->load(['aliases', 'offerings' => fn ($q) => $q->with('nursery.state')]);
         $species->setRelation('offerings', $this->latestPerNursery($species->offerings));
 
-        return view('plants.show', ['species' => $species]);
+        return view('plants.show', [
+            'species' => $species,
+            'growsIn' => State::whereIn('code', $species->usdaStateCodes())->orderBy('name')->get(),
+        ]);
     }
 
     /** Exact name first, then names that start with the term, then the rest. */

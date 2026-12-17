@@ -38,20 +38,33 @@ class PoliteClient
         if ($query) {
             $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($query);
         }
+
+        return $this->fetch($url);
+    }
+
+    /** A JSON POST, for the few services that only answer those (USDA's distribution download). */
+    public function post(string $url, array $body): Response
+    {
+        return $this->fetch($url, $body);
+    }
+
+    private function fetch(string $url, ?array $body = null): Response
+    {
         $parts = parse_url($url);
         $host = $parts['host'] ?? throw new FetchException("Not a web address: $url");
         $path = ($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
 
         $robots = $this->allowedRobots($parts['scheme'].'://'.$host, $path);
 
-        $cache = $this->cacheDir ? $this->cacheDir.'/'.sha1($url).'.json' : null;
+        $key = $body === null ? $url : $url.' '.json_encode($body);
+        $cache = $this->cacheDir ? $this->cacheDir.'/'.sha1($key).'.json' : null;
         if ($cache && is_file($cache) && filemtime($cache) > time() - 86400) {
             $saved = json_decode(file_get_contents($cache), true);
 
             return new Response(new \GuzzleHttp\Psr7\Response(200, $saved['headers'], base64_decode($saved['body'])));
         }
 
-        $response = $this->send($host, $url, $robots->crawlDelay);
+        $response = $this->send($host, $url, $robots->crawlDelay, body: $body);
         if (! $response->successful()) {
             throw new FetchException("$url answered HTTP {$response->status()}.");
         }
@@ -122,7 +135,7 @@ class PoliteClient
         };
     }
 
-    private function send(string $host, string $url, ?float $crawlDelay, bool $followRedirects = true): Response
+    private function send(string $host, string $url, ?float $crawlDelay, bool $followRedirects = true, ?array $body = null): Response
     {
         $delayMs = max(
             config('catalog.delay_ms'),
@@ -139,11 +152,12 @@ class PoliteClient
         try {
             $this->requests++;
 
-            return Http::withUserAgent(config('catalog.user_agent'))
+            $request = Http::withUserAgent(config('catalog.user_agent'))
                 ->timeout(config('catalog.timeout_seconds'))
                 // HTTP/2 where the site offers it: Shopify throttles HTTP/1.1 bots with 429s.
-                ->withOptions(['version' => 2.0, 'allow_redirects' => $followRedirects])
-                ->get($url);
+                ->withOptions(['version' => 2.0, 'allow_redirects' => $followRedirects]);
+
+            return $body === null ? $request->get($url) : $request->post($url, $body);
         } catch (ConnectionException $e) {
             throw new FetchException("Couldn't connect to $host: {$e->getMessage()}");
         } finally {
