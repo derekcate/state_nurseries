@@ -42,6 +42,32 @@ it('imports the real CSV files', function () {
         ->and(Nursery::where('slug', 'maryland-ayton-state-tree-nursery')->first()->sellsFor('DE'))->toBeTrue();
 });
 
+it('rejects a district sales link without its note', function () {
+    $dir = sys_get_temp_dir().'/sn-dir-'.uniqid();
+    mkdir($dir);
+    copy(base_path('data/nurseries.csv'), "$dir/nurseries.csv");
+    $in = fopen(base_path('data/states.csv'), 'r');
+    $out = fopen("$dir/states.csv", 'w');
+    $header = fgetcsv($in, escape: '');
+    fputcsv($out, $header, escape: '');
+    while ($row = fgetcsv($in, escape: '')) {
+        $row = array_combine($header, $row);
+        if ($row['code'] === 'NE') {
+            $row['district_sales_note'] = '';
+        }
+        fputcsv($out, array_values($row), escape: '');
+    }
+    fclose($in);
+    fclose($out);
+
+    $this->artisan('import:directory', ['--dir' => $dir])
+        ->expectsOutputToContain('district_sales_url and district_sales_note go together')
+        ->assertFailed();
+
+    array_map('unlink', glob("$dir/*"));
+    rmdir($dir);
+});
+
 it('rejects sells_to without sells_out_of_state', function () {
     $dir = sys_get_temp_dir().'/sn-dir-'.uniqid();
     mkdir($dir);

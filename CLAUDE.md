@@ -27,7 +27,7 @@ State Nurseries: a public Laravel site indexing US state-run tree nurseries, sea
   - Use `--cached` while working on a reader, so the same site isn't read over and over.
   - It needs `import:species` loaded locally to report unmatched names.
 - `php artisan usda:fetch [SYMBOL...]`: read USDA PLANTS (native status, growth habit, states) into `data/usda_plants.csv`, and warn when a symbol's USDA name differs from species.csv. Laptop only; run it after adding species, then `import:species`.
-- `php artisan links:check [slug...]`: check nurseries' store and info links and email changes to `LINKS_NOTIFY_EMAIL`. The server runs it weekly; `links:report [--all]` shows the results. Claude runs it locally only with slugs other than Maryland's and Missouri's.
+- `php artisan links:check [slug | state:<state-slug> ...]`: check nurseries' store and info links and states' district sales links and email changes to `LINKS_NOTIFY_EMAIL`. The server runs it weekly; `links:report [--all]` shows the results. Claude runs it locally only with slugs other than Maryland's and Missouri's.
 - `php artisan stats:report [--days=N] [--email]`: visit counts (daily totals only, see `/privacy`). The server emails it Mondays.
 - [docs/upkeep.md](docs/upkeep.md): the weekly, monthly and seasonal upkeep steps.
 - `php artisan test`: full test suite (runs on the MySQL database `state_nurseries_test`). Run it before every commit and deploy.

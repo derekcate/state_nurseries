@@ -21,7 +21,7 @@ class DirectoryController extends Controller
 
     public function state(State $state): View
     {
-        $state->load(['nurseries' => fn ($q) => $q->orderBy('name')->with('linkChecks'), 'servedBy.state', 'servedBy.linkChecks']);
+        $state->load(['nurseries' => fn ($q) => $q->orderBy('name')->with('linkChecks'), 'servedBy.state', 'servedBy.linkChecks', 'linkChecks']);
 
         return view('directory.state', ['state' => $state]);
     }

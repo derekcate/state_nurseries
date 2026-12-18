@@ -11,7 +11,7 @@ The server checks every nursery's store and info links on Mondays at 11:00 UTC (
 - **redirects to …:** the link still works, but from a new address. If that's the nursery's new home, put the new address in `data/nurseries.csv`.
 - **couldn't be checked:** its robots.txt said no or couldn't be read, or there was a certificate problem that browsers may work around.
 
-To fix a link, change `store_url` or `info_url` in `data/nurseries.csv`, commit and deploy. A changed address starts with a clean record at the next check.
+To fix a link, change `store_url` or `info_url` in `data/nurseries.csv` (or a state's `district_sales_url` in `data/states.csv`), commit and deploy. A changed address starts with a clean record at the next check.
 
 To see every result: `ssh jat-prod`, then `cd ~/derek/sn && php8.4-cli artisan links:report --all`. Without `--all` it lists only the problems.
 

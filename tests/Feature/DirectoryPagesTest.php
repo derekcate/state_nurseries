@@ -22,6 +22,17 @@ it('shows a map with a tile for every state, colored by status', function () {
         ->and($map[0])->toContain('aria-label="Alabama: No state nursery"');
 });
 
+it('shows conservation district sales on a state page', function () {
+    $this->get('/states/nebraska')
+        ->assertOk()
+        ->assertSee('Conservation district sales')
+        ->assertSee('bundles of 25')
+        ->assertSee('https://www.nrdnet.org/tree-program')
+        ->assertSee("their plants aren't in our plant search", false);
+
+    $this->get('/states/alabama')->assertOk()->assertDontSee('Conservation district sales');
+});
+
 it('shows the nursery on a state page', function () {
     $this->get('/states/minnesota')
         ->assertOk()

@@ -50,6 +50,8 @@ class ImportDirectory extends Command
                     'status' => $row['status'],
                     'status_note' => $row['status_note'],
                     'status_url' => $row['status_url'],
+                    'district_sales_url' => $row['district_sales_url'] ?? null,
+                    'district_sales_note' => $row['district_sales_note'] ?? null,
                 ]);
             }
 
@@ -105,6 +107,13 @@ class ImportDirectory extends Command
             }
             $seen[$row['code']] = true;
             $this->enum(StateStatus::class, $row['status'], "$where: status");
+            $url = $row['district_sales_url'] ?? null;
+            if ($url !== null && ! filter_var($url, FILTER_VALIDATE_URL)) {
+                throw new RuntimeException("$where: district_sales_url '$url' isn't a valid URL.");
+            }
+            if (($url === null) !== (($row['district_sales_note'] ?? null) === null)) {
+                throw new RuntimeException("$where: district_sales_url and district_sales_note go together: fill in both or neither.");
+            }
         }
     }
 

@@ -108,3 +108,25 @@ Read from each nursery's own pages, for the "Where will you plant?" and "Ships t
 | Ohio | Not stated | No | "Shipping is not currently available." |
 | Florida | Not stated | No | Pickup at the nursery or delivery to Florida Forest Service locations. |
 | Arkansas, Georgia, California, Nevada, New Jersey, North Dakota | Not stated | Not stated | No rule found; California's page refuses bots (403), New Jersey's returned no content, North Dakota's catalog PDF was too large to read. |
+
+## Conservation district sales (checked 2026-12-18)
+
+For the 20 states without a state nursery: one statewide link each, shown on the state page. Districts are county-level and number in the hundreds, so individual districts aren't listed.
+
+| State | Link | What it is |
+|---|---|---|
+| Nebraska | nrdnet.org/tree-program | Statewide NRD tree program: "Trees can be ordered from the individual NRDs on their respective websites." Bareroot, bundles of 25. |
+| Vermont | vacd.org/plant-sales | VACD: "Annual tree, shrub, plant, and trout sales take place throughout the state of Vermont each spring." Links 14 districts. |
+| Mississippi | mfc.ms.gov Arbor Day events page | Forestry Commission: "The Soil & Water Conservation Districts typically host these events statewide." Updated each year; Arbor Day is the second Friday in February. |
+| Wyoming | conservewy.com/conservation-district/ | Directory of 34 districts. Sales found for Powell Clarks Fork, Crook County, Weston County, Clear Creek, North Platte Valley. |
+| South Dakota | danr.sd.gov conservation districts page | District directory and map; trees sold through districts (original research). |
+| Michigan | members.macd.org/member-directory | MACD directory of 75 districts; the DNR says many host tree and plant sales in spring and fall. Refuses bots (403). |
+| Maine | maine.gov DACF soil and water page | 16 SWCDs; sales found for Piscataquis, Knox-Lincoln, Kennebec, Somerset, Oxford. Refuses bots (403). |
+| Oregon | oacd.org regions and directory | 45 SWCDs; native plant sales found for Marion, East Multnomah, Hood River, Polk. |
+| Pennsylvania | pacd.org "Find Your Conservation District" | Sales found for Lycoming, Snyder, Clinton, Wayne, Cumberland, Adams. |
+| Connecticut | conservect.org/find-your-district/ | Five districts; North Central, CT River Coastal and Northwest hold spring plant and seedling sales. |
+| Massachusetts | mass.gov/conservation-districts | Districts list "conservation tree seedling sales" among their services (search result; the page refuses bots). |
+| Utah | uacd.org/districts-and-zones | 38 districts; sales found for Iron County (UDAF), Utah County/Alpine/Timp-Nebo, Duchesne. |
+| Louisiana | ldaf.la.gov soil and water conservation districts | 44 districts; sales found for Dorcheat, Catahoula, Bodcau. |
+| Alaska | fairbankssoilwater.org/resources-forestry/ | Fairbanks SWCD: "Every spring, we sell conservation sized bare-root seedlings to the public and our cooperators." The state's free seedling giveaway is separate. |
+| Alabama, Arizona, Delaware, Rhode Island, South Carolina, West Virginia | none | Alabama: county events only (Cullman, Morgan). Arizona: nothing found. Delaware: Maryland's nursery serves it; district events are giveaways. Rhode Island: Eastern and Northern RI districts have held sales, but ricd.org has a certificate error. West Virginia: only an old Potomac Valley order form. South Carolina: not researched further (state-linked to ArborGen). |

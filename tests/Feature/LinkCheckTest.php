@@ -52,7 +52,7 @@ function fakeSites(array $pages): void
 
 function checkLinks(string ...$slugs): object
 {
-    return test()->artisan('links:check', ['nursery' => $slugs ?: ['kansas-forest-service-tree-store']]);
+    return test()->artisan('links:check', ['target' => $slugs ?: ['kansas-forest-service-tree-store']]);
 }
 
 function ksCheck(string $kind = 'store'): LinkCheck
@@ -174,4 +174,18 @@ it('says when no email address is set', function () {
 
 it('runs weekly from the scheduler', function () {
     $this->artisan('schedule:list')->expectsOutputToContain('links:check')->assertSuccessful();
+});
+
+it("checks a state's conservation district link and warns on the state page", function () {
+    $url = 'https://www.nrdnet.org/tree-program';
+    fakeSites([$url => Http::response('Gone', 404)]);
+
+    checkLinks('state:nebraska');
+    checkLinks('state:nebraska');
+
+    $check = LinkCheck::where('state_code', 'NE')->sole();
+    expect([$check->kind, $check->outcome, $check->failures, $check->nursery_id])->toBe(['district', LinkOutcome::Broken, 2, null]);
+    Mail::assertSent(LinkChanges::class, fn (LinkChanges $mail) => str_contains($mail->render(), 'Nebraska conservation districts (NE), district link: broken 2 checks in a row'));
+    $this->get('/states/nebraska')->assertOk()->assertSee('The district association may have moved it', false);
+    $this->artisan('links:report')->expectsOutputToContain('state:nebraska')->assertSuccessful();
 });
