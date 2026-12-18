@@ -24,6 +24,29 @@ class State extends Model
         ];
     }
 
+    /**
+     * How the map and state list show this state: its status, except that a
+     * state with no nursery but with conservation district sales gets its own
+     * group, so visitors can see there is something to find there.
+     */
+    public const LISTINGS = [
+        'has_nursery' => 'State nursery',
+        'state_linked' => 'State-linked option',
+        'district' => 'Conservation district sales',
+        'none' => 'No state nursery',
+    ];
+
+    public function listing(): string
+    {
+        return $this->status === StateStatus::None && $this->district_sales_url ? 'district' : $this->status->value;
+    }
+
+    /** @param  bool  $short  for the state list, where long labels wrap */
+    public function listingLabel(bool $short = false): string
+    {
+        return $short && $this->listing() === 'district' ? 'District tree sales' : self::LISTINGS[$this->listing()];
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

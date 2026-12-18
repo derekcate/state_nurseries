@@ -9,6 +9,9 @@
     <p class="mt-1 text-stone-700">
         {{ $counts['has_nursery'] }} states run a nursery that sells seedlings to the public or to landowners.
         {{ $counts['state_linked'] }} more point buyers to another option, and {{ $counts['none'] }} have none.
+        @if ($districtCount > 0)
+            In {{ $districtCount }} of those {{ $counts['none'] }}, local conservation districts hold tree sales.
+        @endif
         Pick a state to see where to buy.
     </p>
 
@@ -21,10 +24,11 @@
                     <span class="font-medium">{{ $state->name }}</span>
                     <span @class([
                         'text-xs',
-                        'text-green-800' => $state->status === \App\Enums\StateStatus::HasNursery,
-                        'text-amber-800' => $state->status === \App\Enums\StateStatus::StateLinked,
-                        'text-stone-500' => $state->status === \App\Enums\StateStatus::None,
-                    ])>{{ $state->status->label() }}</span>
+                        'text-green-800' => $state->listing() === 'has_nursery',
+                        'text-amber-800' => $state->listing() === 'state_linked',
+                        'text-teal-800' => $state->listing() === 'district',
+                        'text-stone-500' => $state->listing() === 'none',
+                    ])>{{ $state->listingLabel(short: true) }}</span>
                 </a>
             </li>
         @endforeach

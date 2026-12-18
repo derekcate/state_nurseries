@@ -15,6 +15,7 @@
     $colors = [
         'has_nursery' => 'bg-green-800 text-white hover:bg-green-700',
         'state_linked' => 'bg-amber-200 text-amber-950 hover:bg-amber-300',
+        'district' => 'bg-teal-200 text-teal-950 hover:bg-teal-300',
         'none' => 'bg-stone-200 text-stone-600 hover:bg-stone-300',
     ];
 @endphp
@@ -23,16 +24,16 @@
         @foreach ($states as $state)
             @isset($tiles[$state->code])
                 <a href="{{ route('states.show', $state) }}"
-                   title="{{ $state->name }}: {{ $state->status->label() }}"
-                   aria-label="{{ $state->name }}: {{ $state->status->label() }}"
+                   title="{{ $state->name }}: {{ $state->listingLabel() }}"
+                   aria-label="{{ $state->name }}: {{ $state->listingLabel() }}"
                    style="grid-column: {{ $tiles[$state->code][0] + 1 }}; grid-row: {{ $tiles[$state->code][1] + 1 }}"
-                   @class(['flex aspect-square items-center justify-center rounded-sm text-[0.65rem] font-semibold sm:rounded sm:text-xs', $colors[$state->status->value]])>{{ $state->code }}</a>
+                   @class(['flex aspect-square items-center justify-center rounded-sm text-[0.65rem] font-semibold sm:rounded sm:text-xs', $colors[$state->listing()]])>{{ $state->code }}</a>
             @endisset
         @endforeach
     </div>
     <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-700">
-        @foreach (\App\Enums\StateStatus::cases() as $status)
-            <li class="flex items-center gap-1.5"><span @class(['inline-block h-3 w-3 rounded-sm', explode(' ', $colors[$status->value])[0]])></span>{{ $status->label() }}</li>
+        @foreach (\App\Models\State::LISTINGS as $listing => $label)
+            <li class="flex items-center gap-1.5"><span @class(['inline-block h-3 w-3 rounded-sm', explode(' ', $colors[$listing])[0]])></span>{{ $label }}</li>
         @endforeach
     </ul>
 </nav>

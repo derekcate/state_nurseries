@@ -16,6 +16,7 @@ class DirectoryController extends Controller
             'states' => $states,
             'counts' => $states->countBy(fn (State $state) => $state->status->value)->all()
                 + ['has_nursery' => 0, 'state_linked' => 0, 'none' => 0],
+            'districtCount' => $states->filter(fn (State $state) => $state->listing() === 'district')->count(),
         ]);
     }
 

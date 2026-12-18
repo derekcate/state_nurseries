@@ -19,7 +19,10 @@ it('shows a map with a tile for every state, colored by status', function () {
     expect(substr_count($map[0], 'aria-label="') - 1)->toBe(50)
         ->and($map[0])->toContain('aria-label="Minnesota: State nursery"')
         ->and($map[0])->toContain('aria-label="Delaware: State-linked option"')
-        ->and($map[0])->toContain('aria-label="Alabama: No state nursery"');
+        ->and($map[0])->toContain('aria-label="Alabama: No state nursery"')
+        ->and($map[0])->toContain('aria-label="Vermont: Conservation district sales"')
+        ->and($map[0])->toContain('aria-label="Nebraska: State-linked option"');
+    $this->get('/')->assertSee('In 11 of those 14, local conservation districts hold tree sales.')->assertSee('District tree sales');
 });
 
 it('shows conservation district sales on a state page', function () {
